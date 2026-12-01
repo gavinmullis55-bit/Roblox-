@@ -1,0 +1,292 @@
+local Players=game:GetService("Players")
+local RS=game:GetService("ReplicatedStorage")
+local RunService=game:GetService("RunService")
+local DSS=game:GetService("DataStoreService")
+local HttpService=game:GetService("HttpService")
+local Debris=game:GetService("Debris")
+local Rules=require(RS:WaitForChild("StormRules"))
+local World=require(script.Parent:WaitForChild("StormWorld"))
+local Profiles=require(script.Parent:WaitForChild("StormProfiles"))
+local remote=Instance.new("RemoteEvent"); remote.Name="StormRemote"; remote.Parent=RS
+local world=World.build(Rules)
+local sessions={}
+local phase="CALM"
+local phaseEnd=workspace:GetServerTimeNow()+Rules.CalmSeconds
+local cycle=0
+local profileStore=Profiles.new(DSS:GetDataStore("StormHatchers_v1"),Rules,game.JobId~="" and game.JobId or HttpService:GenerateGUID(false))
+local function now() return workspace:GetServerTimeNow() end
+local function notify(p,text) remote:FireClient(p,"Toast",text) end
+local function living(p)
+ local c=p.Character
+ local h=c and c:FindFirstChildOfClass("Humanoid")
+ local root=c and c:FindFirstChild("HumanoidRootPart")
+ if h and root and h.Health>0 then return root,h end
+ return nil,nil
+end
+local function near(p,position,distance)
+ local root=living(p)
+ return root and (root.Position-position).Magnitude<=distance
+end
+local function safe(root)
+ return math.max(math.abs(root.Position.X),math.abs(root.Position.Z))<=Rules.SafeRadius
+end
+local function refreshSpeed(p,s)
+ local _,h=living(p)
+ if h then h.WalkSpeed=Rules.speed(s.data)-(#s.bag>0 and 2 or 0) end
+end
+local function state(p)
+ local s=sessions[p]; if not s then return end
+ local costs={}
+ for key in pairs(Rules.Upgrades) do costs[key]=Rules.cost(s.data,key) or -1 end
+ remote:FireClient(p,"State",{
+  coins=s.data.coins,pets=s.data.pets,upgrades=s.data.upgrades,storms=s.data.storms,
+  rescues=s.data.rescues,bag=s.bag,capacity=Rules.capacity(s.data),income=Rules.income(s.data),
+  phase=phase,phaseEnd=phaseEnd,cycle=cycle,costs=costs,shieldReady=s.shieldReady,
+  complete=Rules.complete(s.data),saved=s.lastSaveOk,sessionOnly=s.sessionOnly
+ })
+ local leader=p:FindFirstChild("leaderstats")
+ if leader then leader.Rescues.Value=s.data.rescues; leader.Storms.Value=s.data.storms end
+end
+local function refreshCarry(p,s)
+ if s.carryModel then s.carryModel:Destroy(); s.carryModel=nil end
+ local root=living(p); if not root or #s.bag==0 then return end
+ local model=Instance.new("Model"); model.Name="CarriedEggs"; model.Parent=p.Character; s.carryModel=model
+ for n,id in ipairs(s.bag) do
+  local egg=Instance.new("Part"); egg.Name="Egg"; egg.Size=Vector3.new(1.2,1.6,1.2)
+  egg.Shape=Enum.PartType.Ball; egg.Color=Color3.fromRGB(unpack(Rules.Species[id].color))
+  egg.Anchored=false; egg.Massless=true; egg.CanCollide=false; egg.CanTouch=false; egg.CanQuery=false
+  egg.CFrame=root.CFrame*CFrame.new((n-1)*1.3-(#s.bag-1)*0.65,1.6,1.4); egg.Parent=model
+  local weld=Instance.new("WeldConstraint"); weld.Part0=root; weld.Part1=egg; weld.Parent=egg
+ end
+end
+local function displayPets(p,s)
+ if s.display then s.display:Destroy() end
+ local folder=Instance.new("Folder"); folder.Name="Collection_"..p.UserId; folder.Parent=world.root; s.display=folder
+ local slot=s.slot
+ local angle=slot*math.pi/6
+ local center=Vector3.new(math.sin(angle)*27,3,math.cos(angle)*27)
+ local pad=World.part(folder,"DisplayPad",Vector3.new(9,0.4,7),center-Vector3.new(0,1,0),Color3.fromRGB(57,84,97))
+ World.label(pad,p.DisplayName.."'s creatures",Vector3.new(0,5,0),180)
+ for i,species in ipairs(Rules.Species) do
+  if s.data.pets[i]>0 then
+   World.pet(folder,species,center+Vector3.new(((i-1)%3-1)*2.7,0.5,math.floor((i-1)/3)*3-1.5),0.65)
+  end
+ end
+end
+local function damage(p,amount)
+ local s=sessions[p]; if not s or s.closing or now()<s.shieldEnd then return end
+ local _,h=living(p); if h then h:TakeDamage(amount) end
+end
+local function save(p,s,release)
+ if s.sessionOnly then return true end
+ while s.saving do task.wait(0.1) end
+ if s.closed then return true end
+ s.saving=true
+ local success=false
+ for attempt=1,3 do
+  success=profileStore:save(p.UserId,s.data,release)
+  if success then break end
+  task.wait(attempt)
+ end
+ s.saving=false; s.lastSaveOk=success
+ if success then s.lastSaveAt=now() end
+ if release then s.closed=true end
+ if not success then warn("StormHatchers save failed for user",p.UserId) end
+ return success
+end
+for id,nest in ipairs(world.nests) do
+ nest.prompt.Triggered:Connect(function(p)
+  local s=sessions[p]
+  if not s or s.closing or not near(p,nest.part.Position,12) or now()<s.actionReady then return end
+  s.actionReady=now()+0.4
+  if now()<nest.ready then return end
+  if #s.bag>=Rules.capacity(s.data) then notify(p,"Pack full! Return to the glowing camp beacon."); return end
+  table.insert(s.bag,id); nest.ready=now()+7
+  nest.part.Transparency=0.8; nest.prompt.Enabled=false
+  refreshCarry(p,s); refreshSpeed(p,s); state(p)
+  notify(p,Rules.Species[id].name.." egg rescued! Bring it to camp.")
+ end)
+end
+world.bank.Triggered:Connect(function(p)
+ local s=sessions[p]
+ if not s or s.closing or not near(p,world.bank.Parent.Position,12) then return end
+ if #s.bag==0 then notify(p,"Follow a sandy trail to an egg, then bring it here."); return end
+ local names={}
+ for _,id in ipairs(s.bag) do table.insert(names,Rules.Species[id].name) end
+ local earned=Rules.reward(s.data,s.bag)
+ s.bag={}; refreshCarry(p,s); refreshSpeed(p,s); displayPets(p,s); state(p)
+ remote:FireClient(p,"Hatch",{text=table.concat(names,", "),coins=earned})
+end)
+world.shop.Triggered:Connect(function(p)
+ if sessions[p] and near(p,world.shop.Parent.Position,12) then remote:FireClient(p,"Shop") end
+end)
+remote.OnServerEvent:Connect(function(p,action,arg)
+ local s=sessions[p]; if not s or s.closing or type(action)~="string" then return end
+ if now()<s.remoteReady then return end
+ s.remoteReady=now()+0.15
+ if action=="Sync" then state(p)
+ elseif action=="Buy" then
+  if type(arg)~="string" or not Rules.Upgrades[arg] then return end
+  local root=living(p)
+  if not root or not safe(root) then notify(p,"Return to camp to buy upgrades."); return end
+  local bought,message=Rules.buy(s.data,arg)
+  notify(p,message)
+  if bought then refreshSpeed(p,s); state(p) end
+ elseif action=="Shield" then
+  local root=living(p)
+  if not root or now()<s.shieldReady then return end
+  s.shieldEnd=now()+4; s.shieldReady=now()+Rules.shieldCooldown(s.data)
+  local ff=Instance.new("ForceField"); ff.Name="StormShield"; ff.Parent=p.Character; Debris:AddItem(ff,4)
+  notify(p,"Shield active for 4 seconds!"); state(p)
+ end
+end)
+local function onCharacter(p,c)
+ local s=sessions[p]; if not s then return end
+ local h=c:WaitForChild("Humanoid",15)
+ local root=c:WaitForChild("HumanoidRootPart",15)
+ if not h or not root or p.Character~=c then return end
+ s.bag={}; s.previousPosition=nil; s.shieldEnd=now()+3
+ s.deaths=s.deaths+1; s.stormEligible=false
+ root.CFrame=CFrame.new(0,6,-15)
+ h.WalkSpeed=Rules.speed(s.data); h.UseJumpPower=true; h.JumpPower=50
+ h.Died:Connect(function()
+  if sessions[p]~=s then return end
+  s.bag={}; s.stormEligible=false; refreshCarry(p,s); state(p)
+  notify(p,"You dropped your carried eggs. Hatched creatures and coins are safe!")
+ end)
+ state(p)
+end
+local function join(p)
+ local data,message
+ for attempt=1,3 do
+  data,message=profileStore:load(p.UserId)
+  if data then break end
+  task.wait(attempt)
+ end
+ local sessionOnly=false
+ if not data and RunService:IsStudio() then data=Rules.fresh(); sessionOnly=true end
+ if not data then p:Kick(message); return end
+ if p.Parent~=Players then if not sessionOnly then profileStore:save(p.UserId,data,true) end; return end
+ local occupied={}
+ for _,s in pairs(sessions) do occupied[s.slot]=true end
+ local slot=0; while occupied[slot] do slot=slot+1 end
+ local s={data=data,bag={},slot=slot,actionReady=0,remoteReady=0,shieldReady=0,shieldEnd=0,
+  deaths=0,stormEligible=false,lastSaveOk=not sessionOnly,lastSaveAt=now(),sessionOnly=sessionOnly}
+ sessions[p]=s
+ local stats=Instance.new("Folder"); stats.Name="leaderstats"; stats.Parent=p
+ for _,name in ipairs({"Rescues","Storms"}) do local v=Instance.new("IntValue"); v.Name=name; v.Parent=stats end
+ p.CharacterAdded:Connect(function(c) onCharacter(p,c) end)
+ if p.Character then task.spawn(onCharacter,p,p.Character) end
+ displayPets(p,s); state(p)
+ task.delay(3,function()
+  if sessions[p]==s then notify(p,"Rescue a green Mossbun egg, hatch it at camp, then earn coins every second!"); state(p) end
+ end)
+end
+Players.PlayerAdded:Connect(join)
+for _,p in ipairs(Players:GetPlayers()) do task.spawn(join,p) end
+Players.PlayerRemoving:Connect(function(p)
+ local s=sessions[p]; if not s then return end
+ s.closing=true
+ if s.display then s.display:Destroy() end
+ save(p,s,true); sessions[p]=nil
+end)
+local function lightning(position)
+ local marker=World.part(world.root,"LightningWarning",Vector3.new(12,0.18,12),Vector3.new(position.X,1.3,position.Z),Color3.fromRGB(255,100,99),Enum.Material.Neon)
+ marker.CanCollide=false; marker.Transparency=0.35
+ World.label(marker,"MOVE!",Vector3.new(0,2,0),100)
+ task.delay(1.8,function()
+  if not marker.Parent then return end
+  marker:Destroy()
+  if phase~="STORM" then return end
+  local flash=World.part(world.root,"Lightning",Vector3.new(1.5,80,1.5),Vector3.new(position.X,40,position.Z),Color3.fromRGB(225,238,255),Enum.Material.Neon)
+  flash.CanCollide=false; Debris:AddItem(flash,0.25)
+  for p in pairs(sessions) do
+   local root=living(p)
+   if root and not safe(root) and Vector2.new(root.Position.X-position.X,root.Position.Z-position.Z).Magnitude<7 then damage(p,32) end
+  end
+ end)
+end
+local tickAccumulator=0
+local hitReady={}
+RunService.Heartbeat:Connect(function(dt)
+ local t=now()
+ for _,guard in ipairs(world.guards) do
+  guard.angle=guard.angle+dt*guard.speed
+  guard.part.Position=guard.center+Vector3.new(math.cos(guard.angle)*10,3,math.sin(guard.angle)*10)
+  for p,s in pairs(sessions) do
+   if not s.closing and near(p,guard.part.Position,5) and t>(hitReady[p] or 0) then
+    hitReady[p]=t+1; damage(p,18)
+   end
+  end
+ end
+ tickAccumulator=tickAccumulator+dt
+ if tickAccumulator<1 then return end
+ local elapsed=tickAccumulator; tickAccumulator=0
+ if t>=phaseEnd then
+  if phase=="CALM" then
+   phase="STORM"; cycle=cycle+1; phaseEnd=t+Rules.StormSeconds
+   for p,s in pairs(sessions) do s.stormEligible=living(p)~=nil; notify(p,"STORM INCOMING! Shelter at camp or dodge the red lightning marks.") end
+  else
+   phase="CALM"; phaseEnd=t+Rules.CalmSeconds
+   for p,s in pairs(sessions) do
+    if s.stormEligible and living(p) then
+     s.data.storms=s.data.storms+1; s.data.coins=math.min(Rules.MaxCoins,s.data.coins+75)
+     notify(p,"Storm survived! +75 coins")
+    end
+    s.stormEligible=false
+   end
+  end
+  World.setStorm(phase=="STORM")
+ end
+ for _,nest in ipairs(world.nests) do
+  if nest.ready>0 and t>=nest.ready then
+   nest.ready=0; nest.part.Transparency=0; nest.prompt.Enabled=true
+  end
+ end
+ for p,s in pairs(sessions) do
+  if not s.closing then
+   s.data.coins=math.min(Rules.MaxCoins,s.data.coins+Rules.income(s.data)*math.min(2,math.floor(elapsed)))
+   local root=living(p)
+   if root then
+    if s.previousPosition then
+     local delta=(root.Position-s.previousPosition).Magnitude
+     if delta>Rules.speed(s.data)*elapsed+30 then
+      root.CFrame=CFrame.new(s.previousPosition); s.bag={}; refreshCarry(p,s); refreshSpeed(p,s)
+     end
+    end
+    s.previousPosition=root.Position
+    if root.Position.Y< -3 or math.abs(root.Position.X)>188 or math.abs(root.Position.Z)>188 then damage(p,100) end
+    if phase=="STORM" and not safe(root) then
+     damage(p,2)
+     if math.floor(t)%4==0 then lightning(root.Position) end
+    end
+   end
+   if Rules.complete(s.data) and not s.celebrated then
+    s.celebrated=true; remote:FireClient(p,"Victory")
+   end
+   if not s.sessionOnly and t-s.lastSaveAt>120 and not s.lastSaveOk then
+    s.closing=true
+    p:Kick("Saving is unavailable. Your session was stopped to protect your last saved progress. Please rejoin shortly.")
+   end
+   state(p)
+  end
+ end
+end)
+task.spawn(function()
+ while true do
+  task.wait(45)
+  for p,s in pairs(sessions) do
+   if not s.closing then task.spawn(save,p,s,false) end
+  end
+ end
+end)
+game:BindToClose(function()
+ local remaining=0
+ for p,s in pairs(sessions) do
+  s.closing=true; remaining=remaining+1
+  task.spawn(function() save(p,s,true); remaining=remaining-1 end)
+ end
+ local deadline=os.clock()+25
+ while remaining>0 and os.clock()<deadline do task.wait(0.1) end
+end)
+Players.PlayerRemoving:Connect(function(p) hitReady[p]=nil end)

@@ -1,0 +1,38 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua for portable rule tests
+        run: sudo apt-get update -qq && sudo apt-get install -y lua5.4
+      - name: Parse all Lua source and run behavior tests
+        run: |
+          find src tests -name '*.lua' -print0 | xargs -0 -n1 luac5.4 -p
+          lua5.4 tests/rules_test.lua
+          lua5.4 tests/profiles_test.lua
+      - name: Install pinned Rojo
+        run: |
+          curl -fsSL https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip -o /tmp/rojo.zip
+          echo '00feb4fa0829a1dd72b49df2639da519a352bfe13cadcd83969e2ba2bb5693c4  /tmp/rojo.zip' | sha256sum --check
+          unzip -q /tmp/rojo.zip -d /tmp/rojo
+          chmod +x /tmp/rojo/rojo
+      - name: Build Roblox place
+        run: |
+          mkdir -p dist
+          /tmp/rojo/rojo build default.project.json -o dist/StormHatchers.rbxlx
+          python3 scripts/check_place.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StormHatchers
+          path: dist/StormHatchers.rbxlx
+          if-no-files-found: error
+          retention-days: 30
