@@ -115,6 +115,11 @@ CAS:BindAction("StormClose",function(_,inputState)
 end,false,Enum.KeyCode.ButtonB)
 remote.OnClientEvent:Connect(function(event,payload)
  if event=="State" then
+  local panelChanged=data==nil
+  if data then
+   for i=1,6 do if data.pets[i]~=payload.pets[i] then panelChanged=true end end
+   for key in pairs(Rules.Upgrades) do if data.upgrades[key]~=payload.upgrades[key] then panelChanged=true end end
+  end
   data=payload
   coins.Text=math.floor(data.coins).." COINS"
   bag.Text="PACK "..#data.bag.." / "..data.capacity
@@ -125,7 +130,7 @@ remote.OnClientEvent:Connect(function(event,payload)
   elseif #data.bag>0 then objective.Text="Return to the glowing camp beacon and hatch your eggs. [E / tap / X]"
   elseif data.rescues==0 then objective.Text="Follow the short trail to a GREEN egg. Hold E, tap, or press X to rescue."
   else objective.Text=unique.."/6 creatures  |  "..math.min(3,data.storms).."/3 storms survived  |  Rescue > hatch > upgrade" end
-  if overlay.Visible then drawPanel() end
+  if overlay.Visible and panelChanged then drawPanel() end
  elseif event=="Toast" then announce(payload)
  elseif event=="Shop" then openPanel("Shop")
  elseif event=="Hatch" then
