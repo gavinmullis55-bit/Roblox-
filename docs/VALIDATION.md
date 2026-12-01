@@ -2,12 +2,71 @@
 
 ## Current status — December 1, 2026
 
-The first actual Roblox Studio playtest failed during world construction:
-`Workspace.FallenPartsDestroyHeight` cannot be set by the running server Script
-(capability `PluginOrOpenCloud`). The character fell without a map and the HUD
-waited for a session. The property is now set in `default.project.json` and its
-runtime setter removed. A complete successful Roblox-engine playtest is still
-required; the latest source changes are not evidence of one.
+**Private cloud experience created:** Storm Hatchers, Universe ID
+`10780252905`, under the signed-in Studio account `YTBanapple`. Studio uploaded
+the production artifact `dist/StormHatchers.rbxlx`, SHA256
+`4b1140ee2a1bfe8ca527fd4a6b5063282186d127d58eb05a723d14855283ba81`,
+with exactly six production scripts and no test harness. Computer, Phone and
+Tablet were selected; VR and Console were off. Access remains limited to the
+creator/collaborators; live saving/rejoining, public access and a verified play
+link are still pending. This upload does not extend the engine test coverage below.
+The current browser Creator Hub session requires Roblox sign-in before its
+release-verification workflow can continue.
+
+The isolated solo smoke test **passed in Roblox Studio 0.749.0.7491426** on
+December 1, 2026. The 438-second run observed 476 authoritative State events,
+11 hatches, all six creature species, all three upgrade types, shield activation
+and expiry, death/respawn, three storm wins, and the Victory event.
+
+[Sanitized engine evidence](../reports/engine-2026-12-01/solo.txt) records the
+result, artifact SHA256, and the exact production/test script hashes extracted
+from the executed place. The bot used ordinary Humanoid movement, public prompt
+input methods, and the existing gameplay remote. It earned currency naturally
+and used real storm timings. The unpublished place ran in explicitly unsaved
+Studio practice mode; this was not a live-persistence test.
+
+The first engine attempt had failed because a runtime Script cannot set
+`Workspace.FallenPartsDestroyHeight` (capability `PluginOrOpenCloud`). Moving that
+property to the project configuration and removing its runtime setter fixed
+startup. The successful run includes the collection-pad clearance, spawn-facing,
+and completion-celebration changes. It predates the latest compact HUD/touch
+layout changes: those changes do not inherit this full-run result.
+
+A separate **two-client engine test passed** at 19:11:58 UTC. Both clients and
+the server emitted `PASS SUITE COMPLETE`: simultaneous public prompt holds
+awarded the shared egg to exactly one player; the other inventory stayed empty.
+After the real cooldown both players could rescue and hatch, with independent
+coins, creatures, income, leaderstats and distinct collection-display slots.
+[Multiplayer evidence](../reports/engine-2026-12-01/multiplayer.txt) pins its
+separate artifact and source hashes. Both clients also logged a Roblox default
+ChatScript `CoreGuiChatConnections` registration error outside the game scripts;
+it did not prevent these assertions. This is not a claim of globally error-free
+Studio logs.
+
+A focused **exact storm-reward check passed** at 19:20:04 UTC. The observer
+tracked one entire storm with zero passive income, an unchanged rescue count,
+and the same living character remaining at camp. Coins changed from 0 to 75 and
+storm wins from 0 to 1. [Reward evidence](../reports/engine-2026-12-01/storm-reward.txt)
+records both markers and the executed UI-probe artifact/source hashes. This
+closes the exact-bonus gap in the solo run; it does not establish final UI
+acceptance or mid-storm join/death eligibility.
+
+The **final compact HUD passed targeted Studio simulator checks** between
+19:23:58 and 19:26:21 UTC. On iPhone 17 Pro and iPhone 7 landscape presets,
+the main agent observed readable HUD/modal layouts and tested actual simulated
+Touch taps: UP/DOWN reached every upgrade and all six creature cards, clamped
+at each list's end, and Close returned to the HUD. An unaffordable Shield
+purchase produced readable feedback. Modal controls appeared above TouchGui;
+the compact player list stayed hidden after closing and restored on desktop.
+The initial desktop camera visibly faced the green common-egg trail.
+[UI evidence](../reports/engine-2026-12-01/ui.txt) pins the final HUD source and
+records selected input, scroll-position, viewport and player-list markers.
+
+Native continuous swipe behavior remains unverified because the automation
+produced an instantaneous single-move gesture; this is not classified as a game
+swipe failure. Physical devices/gamepads and touch movement/jump/shield gameplay
+remain untested. There has not been a complete solo smoke rerun with this final
+HUD revision; its targeted UI result is separate from the earlier solo result.
 
 Grok supplied a startup/save-lifecycle patch through Crosswalk. Codex reviewed it
 before integration and found an additional first-join regression: the map of
@@ -17,10 +76,15 @@ executes the actual game script with injected engine-service fixtures.
 
 ## Automated coverage
 
-Codex reran the integrated revision locally on December 1: six sources compiled,
-all four Luau suites passed (including 31 lifecycle scenarios), six mocked
-publisher tests passed, profile/lifecycle analysis reported no diagnostics, and
-the Rojo build and exact-source/package checks passed. Studio was not rerun.
+Local checks on December 1 passed all four Luau suites, including 31 lifecycle
+scenarios. Six production sources compiled; the Studio harness scripts also
+compiled. The checks additionally cover display-pad clearance and the distinction
+between newly earned completion and a previously completed saved profile.
+
+Earlier integration checks passed six mocked publisher tests, reported no
+profile/lifecycle analysis diagnostics, and passed Rojo build and
+exact-source/package checks. These checks and the engine result above are
+different kinds of evidence; neither establishes successful live publication.
 
 - Official Luau 0.748 compiles all six production sources and runs portable rules,
   profile, lifecycle, and game-binding suites.
@@ -28,6 +92,10 @@ the Rojo build and exact-source/package checks passed. Studio was not rerun.
   deterministic scheduler into the real production modules.
 - Game-binding tests use the actual `Game.server.lua` source with service fixtures.
   They are not Roblox-engine execution.
+- The isolated `test.project.json` includes the real production sources and a
+  Studio-only smoke harness. It starts the game Script disabled and enables it
+  only for an unpublished Studio place. Test scripts are excluded from the
+  default production project. See [harness instructions](../tests/studio/README.md).
 - Publisher tests mock network requests. Their example place ID 123 and
   "Published" output do not indicate an actual upload.
 - Rojo 7.7.1 builds the place. Package checks compare every script's source and
@@ -57,12 +125,17 @@ running Roblox DataStore request.
 
 ## Runtime acceptance still pending
 
-- Successful engine startup and egg → hatch → upgrade → storm gameplay.
-- Character physics, death/respawn, and two-player contention.
-- Phone/touch/controller layout and interaction.
+- A full solo run with the final HUD, native continuous swipe behavior, physical
+  phone/tablet and gamepad checks, and touch movement/jump/shield gameplay.
+  Targeted landscape simulator layout and tap navigation passed as recorded above.
+- Wider multiplayer/load and real-network behavior beyond the two local clients
+  tested; visual collection/HUD acceptance and the configured player limit.
+- Focused shield-damage, lightning-dodge, invalid-input, and mid-storm eligibility
+  checks. The exact 75-coin bonus is now isolated by the zero-income storm test
+  recorded above.
 - Live Roblox DataStore semantics and persistence across rejoining.
-- Creation and publication of an owned experience, required audience/content
-  settings, and a verified playable link.
+- Public release/access, required audience/content settings, the starting Place
+  ID and a verified playable link for the newly created private experience.
 
 See [PLAYTEST.md](PLAYTEST.md) for the full checklist and [PUBLISH.md](PUBLISH.md)
 for the scoped publishing setup. No credentials belong in this public repository.

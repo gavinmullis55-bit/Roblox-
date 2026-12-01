@@ -1,0 +1,31 @@
+{
+  "name": "StormHatchersUIProbe",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "StormRules": { "$path": "src/Rules.lua" }
+    },
+    "ServerScriptService": {
+      "StormWorld": { "$path": "src/World.lua" },
+      "StormGame": {
+        "$path": "src/Game.server.lua",
+        "$properties": { "Disabled": true }
+      },
+      "StormProfiles": { "$path": "src/Profiles.lua" },
+      "StormLifecycle": { "$path": "src/Lifecycle.lua" },
+      "StormSmokeBootstrap": { "$path": "tests/studio/Bootstrap.server.lua" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "StormHUD": { "$path": "src/HUD.client.lua" },
+        "StormUIProbe": { "$path": "tests/studio/UIProbe.client.lua" }
+      }
+    },
+    "Workspace": {
+      "$properties": { "FilteringEnabled": true, "FallenPartsDestroyHeight": -65 }
+    },
+    "Lighting": {
+      "$properties": { "ClockTime": 14, "Brightness": 2 }
+    }
+  }
+}

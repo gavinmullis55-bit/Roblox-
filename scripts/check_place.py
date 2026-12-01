@@ -19,6 +19,8 @@ for item in root.iter("Item"):
     if props is None:
         continue
     name = props.find("*[@name='Name']")
+    if item.attrib["class"] in {"Script", "LocalScript", "ModuleScript"}:
+        assert name is not None and name.text in expected, "Unexpected script in production place; test harnesses must stay isolated"
     if name is None or name.text not in expected:
         continue
     cls, path, parent_class = expected[name.text]

@@ -1,21 +1,32 @@
-# Publish without running builds on your PC
+# Publish Storm Hatchers
 
-The GitHub Actions runner builds the Roblox place in the cloud.
+On December 1, 2026, **Storm Hatchers** was created through the signed-in Studio account **YTBanapple** as a private creator/collaborator cloud experience, Universe ID **10780252905**. The production place was uploaded with exactly six production scripts and no test harness. Public access and live saving/rejoining remain unverified.
 
-## One-time Roblox account step
+The uploaded production artifact was `dist/StormHatchers.rbxlx`, SHA256 `4b1140ee2a1bfe8ca527fd4a6b5063282186d127d58eb05a723d14855283ba81`. Computer, Phone and Tablet were selected; VR and Console were off. Device selection is not physical-device testing.
 
-This chat does not have an authenticated Roblox account or a target experience. The owner must create/select a **new, empty experience** through an authorized Roblox creator workflow and provide its Creator Hub link. Do not use an existing game with content you want to preserve: place publishing replaces that place's content.
+The browser's Creator Hub session currently requires Roblox sign-in to continue release verification. Studio is already signed in and the private upload succeeded; live saving/rejoining and public-release checks are still pending.
 
-The current Open Cloud place-publishing API updates an existing place; it does not remove the need for the initial experience/account setup. If your Creator Hub cannot create a new experience directly, initial creation requires Roblox Studio on a machine you choose, or an existing empty experience. No agent work in this project uses your PC.
+## Remaining release steps
 
-## Connect cloud publishing
+1. Record and verify the new experience's starting Place ID, Creator Hub link and Roblox play link. The Universe ID above is not a Place ID.
+2. Test the uploaded game through Roblox, including saving and rejoining, and finish the outstanding device/gameplay checks in the acceptance checklist.
+3. Verify the maximum player count is 12, complete content ratings and intended-audience settings, and satisfy the account-specific release requirements shown by Roblox.
+4. Verify access for the intended audience and record the actual published revision and play-link result.
+
+Use `default.project.json` for subsequent production builds. Keep all separate smoke, multiplayer and UI-probe artifacts unpublished; they are testing tools.
+
+Roblox's first publication creates the cloud game, which initially has limited creator/collaborator access. Public release and audience configuration are separate steps. Follow the current [official creation and publishing guide](https://create.roblox.com/docs/production/publishing/publish-games-and-places).
+
+## Optional: connect cloud publishing
+
+GitHub Actions can build and publish later versions. The Open Cloud publishing API updates an existing place; configure the starting Place ID of the new experience above before using this workflow.
 
 1. In Roblox Creator Hub create an Open Cloud API key limited to the new game. Use the user-owned key with the `universe:publish` operation described in the [official publishing guide](https://create.roblox.com/docs/cloud/guides/usage-place-publishing). Do not paste the key into chat or source files.
 2. In [GitHub Actions secrets](https://github.com/gavinmullis55-bit/Roblox-/settings/secrets/actions), add `ROBLOX_API_KEY`.
 3. In [Actions variables](https://github.com/gavinmullis55-bit/Roblox-/settings/variables/actions), add `ROBLOX_PLACE_ID` containing the new experience's starting Place ID.
 4. The manual **Publish to Roblox** action builds and tests the exact selected source, sends the place to Roblox, and polls the operation to completion. It does not change audience settings.
-5. Complete the runtime checklist, content maturity questions, device support, maximum players (12), and access settings in Creator Hub. Only then make the experience available to the intended audience.
+5. Verify the published revision in Roblox and keep the runtime validation record current. This upload does not complete the public-release or audience steps above.
 
 ## Remaining evidence
 
-A published upload is not a multiplayer or mobile playtest. Record actual playtest results in `docs/PLAYTEST.md` before describing the game as fully verified/playable.
+Record actual playtest results in `docs/PLAYTEST.md` and the evidence summary in `docs/VALIDATION.md`. Local unsaved practice runs do not verify live persistence, and a successful upload alone does not verify multiplayer, mobile, or public access.

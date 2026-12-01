@@ -1,0 +1,94 @@
+[STORM_UI][EVIDENCE] Studio 0.749.0.7491426; unpublished local UI-probe run, 2026-12-01 19:23:58Z through 19:26:21Z.
+[STORM_UI][EVIDENCE] Artifact: dist/StormHatchers.ui.rbxlx SHA256=5db8f50ad3ed78b92c8bf89bb8bd5c143ed19c0d7a2df54c558af4e80b451b1e
+[STORM_UI][EVIDENCE] Source hashes are exact extracted UTF-8 XML Source text (XML parser normalizes newlines). Final HUD source also matched newline-normalized working source.
+[STORM_UI][EVIDENCE] ModuleScript StormRules SourceSHA256=94ce6ba2916c0ddad39a79616b0d0fe64d483d13ffee09571637e794a161d5b5
+[STORM_UI][EVIDENCE] Script StormGame SourceSHA256=3b18ea454107048913680537193d9ccd88423ff2575fc510e2ad907e55f6f3d5
+[STORM_UI][EVIDENCE] ModuleScript StormLifecycle SourceSHA256=c4d95c555792f8cb68c10e4a430be81acab3310355647b47e32464d5551c5740
+[STORM_UI][EVIDENCE] ModuleScript StormProfiles SourceSHA256=dd35ef19c4b1ce0865642c8b2e5c072fac0d0ec850507f8424017f98eb12538f
+[STORM_UI][EVIDENCE] Script StormSmokeBootstrap SourceSHA256=7589b2b32be3f040dc10c6c27e4dba6de293f6f76b5dfa3bfc10cccf58aea072
+[STORM_UI][EVIDENCE] ModuleScript StormWorld SourceSHA256=ca0e180df05c064e5d115c3a354d3452067ec21de65097267cbf77889f0e8479
+[STORM_UI][EVIDENCE] LocalScript StormHUD SourceSHA256=85e01463018a05a4908f8d6ca2a6d775544c349eeb92b537818de8e2f6fa107a
+[STORM_UI][EVIDENCE] LocalScript StormUIProbe SourceSHA256=63b7e926b5647375f9e460bf3ccbe7eedcc3266537bb86e076e8b0df1be3ccbe
+[STORM_UI][OBSERVED] The main agent reviewed live Studio screenshots: desktop spawn camera faces the green common-egg trail; compact HUD and modal text fit iPhone 17 Pro and iPhone 7 landscape presets. The 667x375 preset produced engine viewport 666x373 and usable canvas 666x315.
+[STORM_UI][OBSERVED] Actual simulator Touch taps opened Upgrades; DOWN progressed from Speed through Pack to Shield, clamped at CanvasPosition.Y=223 (356 content minus 133 window), and UP returned to Y=134. Tapping the 120-coin Shield upgrade with zero coins showed readable insufficient-funds feedback; no purchase was claimed.
+[STORM_UI][OBSERVED] Actual simulator Touch taps opened Collection; DOWN reached all six cards including Sunstag/Stormwyrm and clamped at Y=217 (350 content minus 133 window). Close returned to the compact HUD. Modal controls displayed above TouchGui; PlayerList stayed hidden in compact mode after closing and restored on desktop.
+[STORM_UI][OBSERVED] The main agent saw readable storm feedback. The observer also recorded another exact zero-income +75 coin/+1 storm result at 19:26:21Z; this is not a full solo rerun.
+[STORM_UI][LIMITS] These are Studio simulator/desktop checks, not physical-device tests. Native continuous swipe scrolling remains unverified: sky supplied an instantaneous single-move gesture (89px input with about 0.79px scroll in an earlier attempt), insufficient to determine natural swipe behavior. This is not recorded as a game swipe failure. UP/DOWN touch navigation is verified.
+[STORM_UI][LIMITS] No physical gamepad, tablet-wide acceptance, touch movement/jump/shield gameplay, live persistence or publication was verified here. The full solo sequence passed against its earlier pinned HUD; this report tests the final HUD separately. The UI probe only observed input/properties; it did not manufacture CanvasPosition, send gameplay remotes or alter gameplay state.
+[STORM_UI][LIMITS] Visual observations are attributed to the main agent; screenshots were inspected live but are not embedded here. Selected markers omit unrelated telemetry and user-identifying names/paths.
+2026-12-01T19:23:58.251Z [STORM_UI] SNAPSHOT canvas resized LastInput=Enum.UserInputType.Focus TouchEnabled=false
+2026-12-01T19:23:58.251Z [STORM_UI] VIEWPORT 812, 635
+2026-12-01T19:23:58.252Z [STORM_UI] PLAYER_LIST true
+2026-12-01T19:23:58.252Z [STORM_UI] SCREEN StormHatchersHUD DisplayOrder=10 Enabled=true AbsolutePosition=0, 0 AbsoluteSize=812, 577
+2026-12-01T19:23:58.253Z [STORM_UI] SCROLLER CanvasPosition=0, 0 CanvasSize={0, 0}, {0, 350} AbsoluteCanvasSize=608, 375 AbsoluteWindowSize=608, 375 ScrollingEnabled=true ScrollingDirection=Enum.ScrollingDirection.Y AutomaticCanvasSize=Enum.AutomaticSize.None ScrollBarThickness=6 ElasticBehavior=Enum.ElasticBehavior.WhenScrollable
+2026-12-01T19:24:10.798Z [STORM_UI] SNAPSHOT canvas resized LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:24:10.798Z [STORM_UI] VIEWPORT 749, 380
+2026-12-01T19:24:10.798Z [STORM_UI] PLAYER_LIST false
+2026-12-01T19:24:10.798Z [STORM_UI] SCREEN StormHatchersHUD DisplayOrder=10 Enabled=true AbsolutePosition=0, 0 AbsoluteSize=749, 322
+2026-12-01T19:24:10.799Z [STORM_UI] SCREEN TouchGui DisplayOrder=0 Enabled=true AbsolutePosition=0, 0 AbsoluteSize=749, 322
+2026-12-01T19:24:10.834Z [STORM_UI] SNAPSHOT canvas resized LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:24:10.834Z [STORM_UI] VIEWPORT 749, 380
+2026-12-01T19:24:10.834Z [STORM_UI] PLAYER_LIST false
+2026-12-01T19:24:28.947Z [STORM_UI] SNAPSHOT canvas resized LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:24:28.948Z [STORM_UI] VIEWPORT 959, 598
+2026-12-01T19:24:28.948Z [STORM_UI] PLAYER_LIST true
+2026-12-01T19:24:28.948Z [STORM_UI] SCREEN StormHatchersHUD DisplayOrder=10 Enabled=true AbsolutePosition=0, 0 AbsoluteSize=959, 540
+2026-12-01T19:24:28.948Z [STORM_UI] SCREEN TouchGui DisplayOrder=0 Enabled=true AbsolutePosition=0, 0 AbsoluteSize=959, 540
+2026-12-01T19:24:28.986Z [STORM_UI] SNAPSHOT canvas resized LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:24:28.986Z [STORM_UI] VIEWPORT 959, 598
+2026-12-01T19:24:28.986Z [STORM_UI] PLAYER_LIST true
+2026-12-01T19:24:45.914Z [STORM_UI] SNAPSHOT canvas resized LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:24:45.914Z [STORM_UI] VIEWPORT 666, 373
+2026-12-01T19:24:45.914Z [STORM_UI] PLAYER_LIST false
+2026-12-01T19:24:45.914Z [STORM_UI] SCREEN StormHatchersHUD DisplayOrder=10 Enabled=true AbsolutePosition=0, 0 AbsoluteSize=666, 315
+2026-12-01T19:24:45.914Z [STORM_UI] SCREEN TouchGui DisplayOrder=0 Enabled=true AbsolutePosition=0, 0 AbsoluteSize=666, 315
+2026-12-01T19:24:45.915Z [STORM_UI] SCROLLER CanvasPosition=0, 0 CanvasSize={0, 0}, {0, 350} AbsoluteCanvasSize=608, 350 AbsoluteWindowSize=602, 133 ScrollingEnabled=true ScrollingDirection=Enum.ScrollingDirection.Y AutomaticCanvasSize=Enum.AutomaticSize.None ScrollBarThickness=6 ElasticBehavior=Enum.ElasticBehavior.WhenScrollable
+2026-12-01T19:24:50.817Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.MenuPanel.ShopButton Enum.UserInputType.Touch
+2026-12-01T19:24:50.980Z [STORM_UI] SNAPSHOT modal Visible=true LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:24:50.980Z [STORM_UI] VIEWPORT 666, 373
+2026-12-01T19:24:50.980Z [STORM_UI] PLAYER_LIST false
+2026-12-01T19:24:50.981Z [STORM_UI] GUI Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.TopPanel.ObjectiveLabel [TextLabel] AbsolutePosition=25, 36 AbsoluteSize=616, 28 ZIndex=1 Visible=true Active=false InputSink=Enum.InputSink.None Interactable=true TextFits=true TextBounds=447, 14 Text="Follow the short trail to a GREEN egg. Hold E, tap, or press X to rescue."
+2026-12-01T19:24:50.981Z [STORM_UI] GUI Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.MenuPanel.CollectionButton [TextButton] AbsolutePosition=406, 70 AbsoluteSize=120, 44 ZIndex=1 Visible=true Active=false InputSink=Enum.InputSink.Activate Interactable=true TextFits=true TextBounds=77, 14 Text="CREATURES"
+2026-12-01T19:24:50.982Z [STORM_UI] GUI Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.MenuPanel.ShopButton [TextButton] AbsolutePosition=534, 70 AbsoluteSize=120, 44 ZIndex=1 Visible=true Active=false InputSink=Enum.InputSink.Activate Interactable=true TextFits=true TextBounds=72, 14 Text="UPGRADES"
+2026-12-01T19:24:50.982Z [STORM_UI] GUI Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.ShieldButton [TextButton] AbsolutePosition=261, 251 AbsoluteSize=144, 48 ZIndex=1 Visible=true Active=false InputSink=Enum.InputSink.Activate Interactable=true TextFits=true TextBounds=51, 15 Text="SHIELD"
+2026-12-01T19:24:50.982Z [STORM_UI] GUI Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.CloseButton [TextButton] AbsolutePosition=593, 20 AbsoluteSize=48, 48 ZIndex=1 Visible=true Active=true InputSink=Enum.InputSink.Activate Interactable=true TextFits=true TextBounds=9, 15 Text="X"
+2026-12-01T19:24:50.983Z [STORM_UI] GUI Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollUpButton [TextButton] AbsolutePosition=29, 247 AbsoluteSize=64, 44 ZIndex=1 Visible=true Active=false InputSink=Enum.InputSink.Activate Interactable=true TextFits=true TextBounds=20, 15 Text="UP"
+2026-12-01T19:24:50.983Z [STORM_UI] GUI Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton [TextButton] AbsolutePosition=573, 247 AbsoluteSize=64, 44 ZIndex=1 Visible=true Active=true InputSink=Enum.InputSink.Activate Interactable=true TextFits=true TextBounds=48, 15 Text="DOWN"
+2026-12-01T19:24:50.983Z [STORM_UI] SCROLLER CanvasPosition=0, 0 CanvasSize={0, 0}, {0, 356} AbsoluteCanvasSize=608, 356 AbsoluteWindowSize=602, 133 ScrollingEnabled=true ScrollingDirection=Enum.ScrollingDirection.Y AutomaticCanvasSize=Enum.AutomaticSize.None ScrollBarThickness=6 ElasticBehavior=Enum.ElasticBehavior.WhenScrollable
+2026-12-01T19:24:57.031Z [STORM_UI] HITTEST 605, 270, 0 => Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton(Enum.InputSink.Activate) > Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel(Enum.InputSink.All) > Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker(Enum.InputSink.All) > Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas(Enum.InputSink.None) > Players.PLAYER.PlayerGui.TouchGui.TouchControlFrame.JumpButton(Enum.InputSink.Activate) > Players.PLAYER.PlayerGui.TouchGui.TouchControlFrame(Enum.InputSink.None)
+2026-12-01T19:24:57.062Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton Enum.UserInputType.Touch
+2026-12-01T19:24:57.062Z [STORM_UI] SCROLL_CHANGED 0, 89 Focus=nil
+2026-12-01T19:25:01.630Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton Enum.UserInputType.Touch
+2026-12-01T19:25:01.630Z [STORM_UI] SCROLL_CHANGED 0, 178 Focus=nil
+2026-12-01T19:25:06.847Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton Enum.UserInputType.Touch
+2026-12-01T19:25:06.847Z [STORM_UI] SCROLL_CHANGED 0, 223 Focus=nil
+2026-12-01T19:25:11.829Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.PanelScroller.Frame.Frame.ShieldUpgrade Enum.UserInputType.Touch
+2026-12-01T19:25:29.001Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollUpButton Enum.UserInputType.Touch
+2026-12-01T19:25:29.001Z [STORM_UI] SCROLL_CHANGED 0, 134 Focus=nil
+2026-12-01T19:25:33.430Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.CloseButton Enum.UserInputType.Touch
+2026-12-01T19:25:33.595Z [STORM_UI] SNAPSHOT modal Visible=false LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:25:33.595Z [STORM_UI] VIEWPORT 666, 373
+2026-12-01T19:25:33.595Z [STORM_UI] PLAYER_LIST false
+2026-12-01T19:25:33.597Z [STORM_UI] SCROLLER CanvasPosition=0, 134 CanvasSize={0, 0}, {0, 356} AbsoluteCanvasSize=608, 356 AbsoluteWindowSize=602, 133 ScrollingEnabled=true ScrollingDirection=Enum.ScrollingDirection.Y AutomaticCanvasSize=Enum.AutomaticSize.None ScrollBarThickness=6 ElasticBehavior=Enum.ElasticBehavior.WhenScrollable
+2026-12-01T19:25:39.696Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.MenuPanel.CollectionButton Enum.UserInputType.Touch
+2026-12-01T19:25:39.696Z [STORM_UI] SCROLL_CHANGED 0, 0 Focus=nil
+2026-12-01T19:25:39.862Z [STORM_UI] SNAPSHOT modal Visible=true LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:25:39.862Z [STORM_UI] VIEWPORT 666, 373
+2026-12-01T19:25:39.862Z [STORM_UI] PLAYER_LIST false
+2026-12-01T19:25:44.518Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton Enum.UserInputType.Touch
+2026-12-01T19:25:44.519Z [STORM_UI] SCROLL_CHANGED 0, 89 Focus=nil
+2026-12-01T19:25:49.128Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton Enum.UserInputType.Touch
+2026-12-01T19:25:49.128Z [STORM_UI] SCROLL_CHANGED 0, 178 Focus=nil
+2026-12-01T19:25:53.969Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.ScrollDownButton Enum.UserInputType.Touch
+2026-12-01T19:25:53.969Z [STORM_UI] SCROLL_CHANGED 0, 217 Focus=nil
+2026-12-01T19:26:08.561Z [STORM_UI] ACTIVATED Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.CloseButton Enum.UserInputType.Touch
+2026-12-01T19:26:08.727Z [STORM_UI] SNAPSHOT modal Visible=false LastInput=Enum.UserInputType.Touch TouchEnabled=true
+2026-12-01T19:26:08.727Z [STORM_UI] VIEWPORT 666, 373
+2026-12-01T19:26:08.728Z [STORM_UI] PLAYER_LIST false
+2026-12-01T19:26:08.730Z [STORM_UI] SCROLLER CanvasPosition=0, 217 CanvasSize={0, 0}, {0, 350} AbsoluteCanvasSize=608, 350 AbsoluteWindowSize=602, 133 ScrollingEnabled=true ScrollingDirection=Enum.ScrollingDirection.Y AutomaticCanvasSize=Enum.AutomaticSize.None ScrollBarThickness=6 ElasticBehavior=Enum.ElasticBehavior.WhenScrollable
+2026-12-01T19:26:13.598Z [STORM_UI] SCROLL_CHANGED 0, 0 Focus=nil
+2026-12-01T19:26:13.743Z [STORM_UI] SNAPSHOT canvas resized LastInput=Enum.UserInputType.MouseMovement TouchEnabled=false
+2026-12-01T19:26:13.743Z [STORM_UI] VIEWPORT 812, 635
+2026-12-01T19:26:13.743Z [STORM_UI] PLAYER_LIST true
+2026-12-01T19:26:13.744Z [STORM_UI] SCREEN TouchGui DisplayOrder=0 Enabled=false AbsolutePosition=0, 0 AbsoluteSize=666, 315
+2026-12-01T19:26:21.676Z [STORM_UI] PASS exact storm reward: coins 0 -> 75 (+75), storms 0 -> 1 (+1); income=0, rescues unchanged, alive at camp for observed cycle 1

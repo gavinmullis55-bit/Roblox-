@@ -110,8 +110,14 @@ local function advance(seconds)
 end
 local world={root=instance("Folder"),nests={},guards={},bank={Triggered=signal()},shop={Triggered=signal()}}
 local World={build=function() return world end,label=function() end,setStorm=function() end}
-World.part=function() return instance("Part") end
+World.part=function(parent,name,size,position)
+ local part=instance("Part")
+ part.Name=name; part.Size=size; part.Position=position; part.Parent=parent
+ return part
+end
+World.pet=function() end
 local Profiles={}
+local savedProfiles={}
 local captured,lifecycle
 local Lifecycle={openStore=function(service,name) return service:GetDataStore(name) end}
 function Lifecycle.new(env)
@@ -120,7 +126,7 @@ function Lifecycle.new(env)
  function lifecycle:join(p)
   if self.sessions[p] then return end
   table.insert(self.joined,p)
-  local s={data=RealRules.fresh(),sessionOnly=true,lastSaveOk=true,lastSaveAt=clock}
+  local s={data=savedProfiles[p.UserId] or RealRules.fresh(),sessionOnly=true,lastSaveOk=true,lastSaveAt=clock}
   self.sessions[p]=s
   env.onSession(p,s)
  end
@@ -190,7 +196,73 @@ assert(closingSession.data.storms==0 and closingSession.data.coins==0 and closin
 local afterClosingMessages=0
 for _,message in ipairs(remoteMessages) do if message.player==third then afterClosingMessages=afterClosingMessages+1 end end
 assert(afterClosingMessages==closingMessages,"phase changes must not notify closing sessions")
+
+local function victoryCount(p)
+ local count=0
+ for _,message in ipairs(remoteMessages) do
+  if message.player==p and message.event=="Victory" then count=count+1 end
+ end
+ return count
+end
+local returning=player(4)
+local completedProfile=RealRules.fresh()
+for i in ipairs(RealRules.Species) do completedProfile.pets[i]=1 end
+completedProfile.storms=3
+assert(RealRules.complete(completedProfile))
+savedProfiles[returning.UserId]=completedProfile
+Players.PlayerAdded:Fire(returning)
+advance(1)
+assert(victoryCount(returning)==0,"a completed saved profile must not reopen the victory modal on rejoin")
+assert(victoryCount(second)==0,"an unfinished session must not celebrate")
+-- The live player earns the last required storm through the real phase callback.
+for i in ipairs(RealRules.Species) do secondSession.data.pets[i]=1 end
+secondSession.data.storms=2
+advance(RealRules.CalmSeconds)
+advance(RealRules.StormSeconds+1)
+assert(RealRules.complete(secondSession.data) and victoryCount(second)==1,"new completion must celebrate once")
+advance(1)
+assert(victoryCount(second)==1 and victoryCount(returning)==0,"heartbeat must not replay either celebration")
+
+-- Inspect actual display parts produced by setupSession for two full rings.
+-- These clearance bounds come from World.lua: the 76-stud camp, six 10-stud
+-- trails, 9-stud nests, and island surface at Y=1. This is geometry validation,
+-- not a claim about rendered labels, trees, Roblox collision or streaming.
+for id=5,25 do Players.PlayerAdded:Fire(player(id)) end
+local pads={}
+for _,session in pairs(lifecycle.sessions) do
+ pads[session.slot+1]=assert(session.display:FindFirstChild("DisplayPad"))
+end
+assert(#pads==24,"fixture must cover slots 0 through 23")
+local trailLengths={55,76,95,113,134,154}
+for i,pad in ipairs(pads) do
+ local pos=pad.Position
+ local halfX,halfZ=pad.Size.X/2,pad.Size.Z/2
+ assert(math.abs(pos.X)-halfX>39 or math.abs(pos.Z)-halfZ>39,
+  "display must clear camp props and leave a one-stud gap from the camp")
+ assert(math.abs(pos.Y-pad.Size.Y/2-1)<0.001,"display pad must sit on island ground")
+ assert(math.abs(pos.X)+halfX<185 and math.abs(pos.Z)+halfZ<185,"display must stay on island")
+ for trail,length in ipairs(trailLengths) do
+  local angle=(trail-1)*math.pi/3
+  local along=pos.X*math.sin(angle)+pos.Z*math.cos(angle)
+  local extentAlong=halfX*math.abs(math.sin(angle))+halfZ*math.abs(math.cos(angle))
+  if along+extentAlong>0 and along-extentAlong<length then
+   local across=math.abs(pos.X*math.cos(angle)-pos.Z*math.sin(angle))
+   local extentAcross=halfX*math.abs(math.cos(angle))+halfZ*math.abs(math.sin(angle))
+   assert(across-extentAcross>6,"display must leave a one-stud gap beside each trail")
+  end
+  local nestX,nestZ=math.sin(angle)*length,math.cos(angle)*length
+  assert(math.abs(pos.X-nestX)>halfX+5.5 or math.abs(pos.Z-nestZ)>halfZ+5.5,
+   "display must leave a one-stud gap from each nest")
+ end
+ for j=1,i-1 do
+  local other=pads[j]
+  assert(math.abs(pos.X-other.Position.X)>(pad.Size.X+other.Size.X)/2+1
+   or math.abs(pos.Z-other.Position.Z)>(pad.Size.Z+other.Size.Z)/2+1,
+   "every active player needs a separate display with a one-stud gap")
+ end
+end
+assert((pads[13].Position-pads[1].Position).Magnitude>10,"slot 12 must not wrap onto slot 0")
 assert(lifecycle.autosaves>0,"autosave worker must call Lifecycle")
 assert(shutdownCallback,"BindToClose must be installed")
 shutdownCallback(); assert(lifecycle.shutdownSeconds==25,"BindToClose must call Lifecycle shutdown")
-print("PASS: actual Game.server bindings, two-player setup/slot reuse, modern budgets, closing-phase guards, autosave/shutdown routing (fixtures, not engine)")
+print("PASS: actual Game.server bindings, slot reuse and 24-pad clearance, completion/rejoin celebrations, modern budgets, closing-phase guards, autosave/shutdown routing (fixtures, not engine)")

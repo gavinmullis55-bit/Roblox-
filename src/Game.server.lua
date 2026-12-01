@@ -79,8 +79,11 @@ local function displayPets(p,s)
  if s.display then s.display:Destroy() end
  local folder=Instance.new("Folder"); folder.Name="Collection_"..p.UserId; folder.Parent=world.root; s.display=folder
  local slot=s.slot
- local angle=slot*math.pi/6
- local center=Vector3.new(math.sin(angle)*27,3,math.cos(angle)*27)
+ -- Keep displays outside the camp and between its six radial trails. Extra
+ -- players receive a new ring instead of sharing an existing player's pad.
+ local angle=(slot%12)*math.pi/6+math.pi/12
+ local radius=62+math.floor(slot/12)*20
+ local center=Vector3.new(math.sin(angle)*radius,2.2,math.cos(angle)*radius)
  local pad=World.part(folder,"DisplayPad",Vector3.new(9,0.4,7),center-Vector3.new(0,1,0),Color3.fromRGB(57,84,97))
  World.label(pad,p.DisplayName.."'s creatures",Vector3.new(0,5,0),180)
  for i,species in ipairs(Rules.Species) do
@@ -146,7 +149,7 @@ local function onCharacter(p,c)
  if not h or not root or p.Character~=c then return end
  s.bag={}; s.shieldEnd=now()+3
  s.deaths=s.deaths+1; s.stormEligible=false
- root.CFrame=CFrame.new(0,6,-15)
+ root.CFrame=CFrame.lookAt(Vector3.new(0,6,-15),Vector3.new(0,6,55))
  s.trustedPosition=root.Position
  s.movement=Rules.newMovement(root.Position.X,root.Position.Z,now())
  h.WalkSpeed=Rules.speed(s.data); h.UseJumpPower=true; h.JumpPower=50
@@ -164,6 +167,8 @@ local function setupSession(p,s)
  local slot=0; while occupied[slot] do slot=slot+1 end
  s.bag={}; s.slot=slot; s.actionReady=0; s.remoteReady=0; s.shieldReady=0; s.shieldEnd=0
  s.deaths=0; s.stormEligible=false
+ -- Celebrate a newly earned completion, not an already completed saved profile.
+ s.celebrated=Rules.complete(s.data)
  local stats=Instance.new("Folder"); stats.Name="leaderstats"; stats.Parent=p
  for _,name in ipairs({"Rescues","Storms"}) do local v=Instance.new("IntValue"); v.Name=name; v.Parent=stats end
  p.CharacterAdded:Connect(function(c) onCharacter(p,c) end)
