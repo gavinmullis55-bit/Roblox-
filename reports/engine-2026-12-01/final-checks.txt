@@ -1,0 +1,24 @@
+Storm Hatchers final portable checks
+UTC: 2026-12-01T19:25:06+00:00
+Tools: official pinned Luau 0.748; Rojo 7.7.1; Python 3.12.14.
+PASS: 6 production sources and 6 isolated Studio harness scripts compiled with luau-compile.
+PASS: all 4 Luau behavior suites (rules, profiles, lifecycle, actual game bindings); lifecycle includes 31 scenarios.
+PASS: Python compileall for scripts/tests; 6 mocked publisher tests; static lifecycle wiring/project mapping.
+PASS: luau-analyze Rules.lua/Profiles.lua/Lifecycle.lua exited 0 with no diagnostics.
+PASS: production Rojo build and check_place: exact six sources/hierarchy, no harness scripts, serialized FallenPartsDestroyHeight=-65.
+PASS: git diff --check (non-failing Git LF/CRLF normalization notice only).
+REVIEW: final HUD PlayerList compact/modal policy, one-time welcome camera and UP/DOWN page controls reviewed; no additional concrete blocking defect identified. This review does not replace engine input/layout checks.
+Production artifact: dist/StormHatchers.rbxlx
+Production SHA256: 4b1140ee2a1bfe8ca527fd4a6b5063282186d127d58eb05a723d14855283ba81
+Source hashes: exact extracted XML Source text encoded as UTF-8; XML parser normalizes newlines.
+StormGame SourceSHA256=3b18ea454107048913680537193d9ccd88423ff2575fc510e2ad907e55f6f3d5
+StormWorld SourceSHA256=ca0e180df05c064e5d115c3a354d3452067ec21de65097267cbf77889f0e8479
+StormHUD SourceSHA256=85e01463018a05a4908f8d6ca2a6d775544c349eeb92b537818de8e2f6fa107a
+StormRules SourceSHA256=94ce6ba2916c0ddad39a79616b0d0fe64d483d13ffee09571637e794a161d5b5
+StormProfiles SourceSHA256=dd35ef19c4b1ce0865642c8b2e5c072fac0d0ec850507f8424017f98eb12538f
+StormLifecycle SourceSHA256=c4d95c555792f8cb68c10e4a430be81acab3310355647b47e32464d5551c5740
+PASS: Game/World/Rules/Profiles/Lifecycle match solo.txt engine hashes exactly; final HUD differs.
+PASS: Game/World/Rules/Profiles/Lifecycle match multiplayer.txt engine hashes exactly; final HUD differs.
+LIMIT: These are compilation, fixture, static review and packaging results. Final HUD runtime/UI results are recorded separately; this report does not claim a final-HUD full solo rerun.
+LIMIT: Publisher tests use mocked networking and an example place ID. No real publishing or live DataStore test occurred in these checks.
+LIMIT: Earlier isolated solo/multiplayer engine results retain their own tested source hashes and scope. Physical touch/gamepad, broad network/load, live saves and release settings require separate acceptance.

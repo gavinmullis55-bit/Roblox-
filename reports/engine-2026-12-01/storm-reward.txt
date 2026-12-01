@@ -1,0 +1,17 @@
+[STORM_REWARD][EVIDENCE] Studio 0.749.0.7491426; observer-only unpublished Studio session; 2026-12-01 19:19:28.773Z through 19:20:04.076Z.
+[STORM_REWARD][EVIDENCE] Artifact: dist/StormHatchers.ui.rbxlx SHA256=ae485a7fbe69c6ce24072a1828a3c81764fdea0898ffdd4cd0e7afcd3d56f11b
+[STORM_REWARD][EVIDENCE] Source hashes below are exact extracted UTF-8 XML Source text (XML parser normalizes newlines); they describe the executed UI-probe artifact, not subsequent HUD edits.
+[STORM_REWARD][EVIDENCE] ModuleScript StormRules SourceSHA256=94ce6ba2916c0ddad39a79616b0d0fe64d483d13ffee09571637e794a161d5b5
+[STORM_REWARD][EVIDENCE] Script StormGame SourceSHA256=3b18ea454107048913680537193d9ccd88423ff2575fc510e2ad907e55f6f3d5
+[STORM_REWARD][EVIDENCE] ModuleScript StormLifecycle SourceSHA256=c4d95c555792f8cb68c10e4a430be81acab3310355647b47e32464d5551c5740
+[STORM_REWARD][EVIDENCE] ModuleScript StormProfiles SourceSHA256=dd35ef19c4b1ce0865642c8b2e5c072fac0d0ec850507f8424017f98eb12538f
+[STORM_REWARD][EVIDENCE] Script StormSmokeBootstrap SourceSHA256=7589b2b32be3f040dc10c6c27e4dba6de293f6f76b5dfa3bfc10cccf58aea072
+[STORM_REWARD][EVIDENCE] ModuleScript StormWorld SourceSHA256=ca0e180df05c064e5d115c3a354d3452067ec21de65097267cbf77889f0e8479
+[STORM_REWARD][EVIDENCE] LocalScript StormHUD SourceSHA256=a80cb4c325838f98bdaf9f11610313f9119b9382e9104102ea2e7c96ee81ab45
+[STORM_REWARD][EVIDENCE] LocalScript StormUIProbe SourceSHA256=63b7e926b5647375f9e460bf3ccbe7eedcc3266537bb86e076e8b0df1be3ccbe
+[STORM_REWARD][METHOD] The observer tracked real authoritative State from CALM to STORM to CALM for cycle 1. Passive income stayed zero, rescue count and pre-reward coin balance stayed unchanged, and the same living character stayed inside camp (checked each Heartbeat). It observed +75 coins and exactly +1 storm win.
+[STORM_REWARD][METHOD] The UI probe only observed this gameplay. It did not send gameplay remotes, simulate input, move the character/camera, grant coins/inventory, alter timers, or write DataStore. The local place used the unpublished Studio bootstrap and sessionOnly=true.
+[STORM_REWARD][LIMITS] This isolates the exact survival bonus for one complete zero-income camp storm. It does not verify mid-storm join/death eligibility, outdoor lightning/shield damage, live persistence, publication, or final HUD layout/input. Later UI changes do not inherit a complete UI test result from this record.
+[STORM_REWARD][LIMITS] The main agent separately observed the HUD balance 75 and the storm-survived +75 message. The log markers below are the machine-recorded evidence; this report contains no saved screenshot.
+[STORM_UI] STORM_OBSERVE zero-income full-storm candidate started; coins=0, storms=0
+[STORM_UI] PASS exact storm reward: coins 0 -> 75 (+75), storms 0 -> 1 (+1); income=0, rescues unchanged, alive at camp for observed cycle 1

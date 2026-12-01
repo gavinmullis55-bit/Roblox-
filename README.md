@@ -1,8 +1,10 @@
 # Storm Hatchers
 
-An original Roblox creature-rescue and storm-survival game, built entirely through cloud tools.
+An original Roblox creature-rescue and storm-survival game.
 
-**Status:** implementation and automated cloud checks; Roblox engine playtesting and publication are still pending account/experience setup. Do not interpret a passing build as a completed Roblox playtest.
+**Status:** Storm Hatchers has been created and uploaded in Roblox as a private creator/collaborator experience (Universe ID `10780252905`). The complete solo gameplay sequence, two-client contention, and targeted final HUD simulator checks passed in Studio. Live saving/rejoining, public access, and physical-device/gamepad checks remain pending. See [verification status](docs/VALIDATION.md) for the evidence and limits.
+
+[Storm Hatchers game page](https://www.roblox.com/games/119210337968856) — starting Place ID `119210337968856`; currently private, with live joining still unverified.
 
 ## Play loop
 
@@ -26,11 +28,15 @@ Follow the six sandy trails, rescue eggs while avoiding sentinels, and return to
 | Shop / collection | HUD buttons | HUD buttons | RB / LB |
 | Close panel | X button | X button | B |
 
-## Cloud build
+## Build and test
+
+Local Studio testing is authorized and underway on the owner's PC. Studio is installed and signed in. Build `default.project.json` with Rojo to produce the production `dist/StormHatchers.rbxlx`, then open that file in Studio and use Play.
+
+The separate [Studio smoke harness](tests/studio/README.md) exercises the production game through movement, proximity prompts, and existing gameplay actions in an unpublished local place. Its `StormHatchers-Smoke.rbxlx` artifact is for testing only and must not be published.
 
 The **Build and test** GitHub Action compiles the game with Roblox Luau, runs behavioral tests in the Luau interpreter, performs a pinned/checksummed Rojo build, and place-package checks. The run produces **StormHatchers.rbxlx** as a downloadable artifact. No local commands or PC control are needed for these checks.
 
-See [publishing setup](docs/PUBLISH.md) for the remaining Roblox account connection and [playtest checklist](docs/PLAYTEST.md) for runtime acceptance.
+See [publishing setup](docs/PUBLISH.md) for the private experience and remaining release steps, the optional cloud publishing connection, and the [playtest checklist](docs/PLAYTEST.md) for runtime acceptance.
 
 ## Inspiration
 
@@ -40,8 +46,9 @@ The December 1, 2026 [Top Playing Now snapshot](https://stats.hextic.co.uk/chart
 
 - `src/Rules.lua`: pure progression rules.
 - `src/Profiles.lua`: leased persistence.
+- `src/Lifecycle.lua`: join, save, leave and shutdown handling with injectable services for regression tests.
 - `src/World.lua`: generated scenery and creatures.
 - `src/Game.server.lua`: server-owned gameplay, rewards, hazards and validations.
 - `src/HUD.client.lua`: responsive HUD, collection and shop.
-- `tests/`: portable behavior tests.
+- `tests/`: portable behavior tests and the isolated Studio gameplay harness.
 - `scripts/`: cloud packaging and publishing utilities.

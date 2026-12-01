@@ -16,6 +16,9 @@
       },
       "StormProfiles": {
         "$path": "src/Profiles.lua"
+      },
+      "StormLifecycle": {
+        "$path": "src/Lifecycle.lua"
       }
     },
     "StarterPlayer": {
@@ -27,7 +30,8 @@
     },
     "Workspace": {
       "$properties": {
-        "FilteringEnabled": true
+        "FilteringEnabled": true,
+        "FallenPartsDestroyHeight": -65
       }
     },
     "Lighting": {

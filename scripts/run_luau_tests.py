@@ -35,6 +35,10 @@ def main():
     for path in sources:
         subprocess.run([str(compiler), str(path)], stdout=subprocess.DEVNULL, check=True)
     print(f"PASS: compiled {len(sources)} source files with Roblox Luau", flush=True)
+    harnesses = sorted(Path("tests/studio").glob("*.lua"))
+    for path in harnesses:
+        subprocess.run([str(compiler), str(path)], stdout=subprocess.DEVNULL, check=True)
+    print(f"PASS: compiled {len(harnesses)} Studio harness files (engine execution is separate)", flush=True)
     with tempfile.TemporaryDirectory(prefix="storm-luau-") as directory:
         for path in tests:
             bundled = Path(directory) / path.name

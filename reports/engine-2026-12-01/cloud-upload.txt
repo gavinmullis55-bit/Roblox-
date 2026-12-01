@@ -1,0 +1,20 @@
+Storm Hatchers — initial private cloud upload, December 1, 2026
+Studio version: 0.749.0.7491426
+Universe ID: 10780252905
+Starting Place ID: 119210337968856
+Game page: https://www.roblox.com/games/119210337968856
+Creation evidence: StudioPublishService associated the new universe and place at 19:28:18.176Z and requested publication to that same slot at 19:28:18.177Z.
+Completion evidence: PublishSessionStateController recorded PublishSuccessful at 19:28:20.045Z.
+Access/device observation: the main agent observed private creator/collaborator access under the signed-in Studio account YTBanapple; Computer, Phone and Tablet selected, VR and Console off.
+Production artifact: dist/StormHatchers.rbxlx SHA256=4b1140ee2a1bfe8ca527fd4a6b5063282186d127d58eb05a723d14855283ba81
+The artifact contains exactly six production scripts and no test harness. Hashes below use XML-parsed UTF-8 Source text with normalized newlines.
+ModuleScript StormRules SourceSHA256=94ce6ba2916c0ddad39a79616b0d0fe64d483d13ffee09571637e794a161d5b5
+Script StormGame SourceSHA256=3b18ea454107048913680537193d9ccd88423ff2575fc510e2ad907e55f6f3d5
+ModuleScript StormLifecycle SourceSHA256=c4d95c555792f8cb68c10e4a430be81acab3310355647b47e32464d5551c5740
+ModuleScript StormProfiles SourceSHA256=dd35ef19c4b1ce0865642c8b2e5c072fac0d0ec850507f8424017f98eb12538f
+ModuleScript StormWorld SourceSHA256=ca0e180df05c064e5d115c3a354d3452067ec21de65097267cbf77889f0e8479
+LocalScript StormHUD SourceSHA256=85e01463018a05a4908f8d6ca2a6d775544c349eeb92b537818de8e2f6fa107a
+Source revision record: the first code/evidence commit is 5988a20dc66225194e7b1c98557fef76f5be97ee; documentation of the new IDs follows separately.
+Code CI: commit 5988a20dc66225194e7b1c98557fef76f5be97ee passed GitHub Actions run 46727913498: https://github.com/gavinmullis55-bit/Roblox-/actions/runs/46727913498 . CI is not live joining or persistence evidence.
+Limits: successful upload and known game-page URL do not verify live joining, DataStore saving/rejoining, public availability or physical-device behavior. Creator Hub browser sign-in is still required for the remaining release-verification workflow.
+This is sanitized metadata, not a raw Studio log export. Unrelated telemetry, local user paths and session identifiers are omitted.

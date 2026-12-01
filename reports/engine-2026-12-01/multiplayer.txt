@@ -1,0 +1,29 @@
+[STORM_MULTI][EVIDENCE] Studio 0.749.0.7491426; two local clients against one unpublished Studio server; 2026-12-01 19:10:23Z through 19:11:58Z.
+[STORM_MULTI][EVIDENCE] Artifact: dist/StormHatchers-Multiplayer.rbxlx SHA256=da87f4d57912f9cb9d3e8c3e0d01ed65958a507beb2814b8d7a82abcecb92343
+[STORM_MULTI][EVIDENCE] Artifact SHA256 was checked before completion and again while recording evidence. Source hashes below are exact extracted UTF-8 XML Source text (XML parser normalizes newlines); they describe the executed artifact, not later working-tree changes.
+[STORM_MULTI][EVIDENCE] ModuleScript StormRules SourceSHA256=94ce6ba2916c0ddad39a79616b0d0fe64d483d13ffee09571637e794a161d5b5
+[STORM_MULTI][EVIDENCE] Script StormGame SourceSHA256=3b18ea454107048913680537193d9ccd88423ff2575fc510e2ad907e55f6f3d5
+[STORM_MULTI][EVIDENCE] ModuleScript StormLifecycle SourceSHA256=c4d95c555792f8cb68c10e4a430be81acab3310355647b47e32464d5551c5740
+[STORM_MULTI][EVIDENCE] Script StormMultiplayerCoordinator SourceSHA256=f33e777a22aa261075d85d974430d36ee2862d8aa5a784bb8d4f578ec6bbb741
+[STORM_MULTI][EVIDENCE] ModuleScript StormProfiles SourceSHA256=dd35ef19c4b1ce0865642c8b2e5c072fac0d0ec850507f8424017f98eb12538f
+[STORM_MULTI][EVIDENCE] Script StormSmokeBootstrap SourceSHA256=7589b2b32be3f040dc10c6c27e4dba6de293f6f76b5dfa3bfc10cccf58aea072
+[STORM_MULTI][EVIDENCE] ModuleScript StormWorld SourceSHA256=ca0e180df05c064e5d115c3a354d3452067ec21de65097267cbf77889f0e8479
+[STORM_MULTI][EVIDENCE] LocalScript StormHUD SourceSHA256=37121b02451d4191f28c6b0bd87ce4f7e583f24f6e9b60c0a50e7a9c4a300c90
+[STORM_MULTI][EVIDENCE] LocalScript StormMultiplayerBot SourceSHA256=41ffc1009716a1504e9ad60e11026b00289e12237fe7cf7930d6e5fef0214624
+[STORM_MULTI][LIMITS] Production scripts ran unchanged through ordinary Humanoid movement, public proximity-prompt input and replicated authoritative State. The server coordinator only wrote test gate attributes and a test-only report/barrier RemoteEvent. It did not grant inventory/coins, move characters, change health/timers, or write DataStore.
+[STORM_MULTI][LIMITS] Exactly two local simulated clients with distinct test UserIds participated. This proves this shared-egg race and independent collection/income assertions; it does not prove twelve-player load, real network latency, cross-server saves, live persistence, touch/gamepad input, publication, or full visual acceptance.
+[STORM_MULTI][LIMITS] Both clients also logged Roblox default ChatScript SetCore CoreGuiChatConnections registration errors. These were outside Storm Hatchers scripts and did not prevent the asserted gameplay sequence. This report does not claim a globally error-free Studio log.
+[STORM_MULTI][LIMITS] Server elapsed time includes waiting for the two clients. Client test durations were 25 and 26 seconds. Both clients and server emitted PASS SUITE COMPLETE. Platform telemetry, unrelated logs and user-identifying paths were excluded.
+[STORM_MULTI][SERVER] WAIT start exactly TWO local clients; allow roughly 60–90 seconds after they connect
+[STORM_MULTI][CLIENT Player2] WAIT ready; waiting for second local client
+[STORM_MULTI][CLIENT Player1] WAIT ready; waiting for second local client
+[STORM_MULTI][SERVER] PASS two clean unsaved clients, separate leaderstats and distinct display slots
+[STORM_MULTI][SERVER] STEP both clients staged; simultaneous public prompt holds scheduled
+[STORM_MULTI][SERVER] PASS shared egg awarded to exactly one client; loser inventory stayed empty; hold skew=0.012s
+[STORM_MULTI][CLIENT Player1] PASS lost contest; no duplicate egg awarded
+[STORM_MULTI][CLIENT Player2] PASS won contested common egg
+[STORM_MULTI][SERVER] PASS winner hatch/income/collection did not alter losing client's coins, pets or leaderstats
+[STORM_MULTI][SERVER] PASS second client rescued after real cooldown; both collections and natural income remain independent
+[STORM_MULTI][SERVER] PASS SUITE COMPLETE; clients=Player2,Player1; elapsed=94s
+[STORM_MULTI][CLIENT Player1] PASS SUITE COMPLETE; independent state, collection and income; elapsed=26s
+[STORM_MULTI][CLIENT Player2] PASS SUITE COMPLETE; independent state, collection and income; elapsed=25s

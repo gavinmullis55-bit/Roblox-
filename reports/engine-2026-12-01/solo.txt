@@ -1,0 +1,60 @@
+[STORM_SMOKE][EVIDENCE] Studio 0.749.0.7491426; isolated local unpublished solo Play test; 2026-12-01 19:00:39Z through 19:07:57Z.
+[STORM_SMOKE][EVIDENCE] Artifact: dist/StormHatchers-Smoke.rbxlx SHA256=00d31ebf4e1cbea31a874c29e3cf9d2d1d4c3f330e3974ed687610447d0e6750
+[STORM_SMOKE][EVIDENCE] Source hashes below are exact extracted UTF-8 XML Source text (XML parser normalizes newlines); they describe the executed artifact, not later working-tree changes.
+[STORM_SMOKE][EVIDENCE] ModuleScript StormRules SourceSHA256=94ce6ba2916c0ddad39a79616b0d0fe64d483d13ffee09571637e794a161d5b5
+[STORM_SMOKE][EVIDENCE] Script StormGame SourceSHA256=3b18ea454107048913680537193d9ccd88423ff2575fc510e2ad907e55f6f3d5
+[STORM_SMOKE][EVIDENCE] ModuleScript StormLifecycle SourceSHA256=c4d95c555792f8cb68c10e4a430be81acab3310355647b47e32464d5551c5740
+[STORM_SMOKE][EVIDENCE] ModuleScript StormProfiles SourceSHA256=dd35ef19c4b1ce0865642c8b2e5c072fac0d0ec850507f8424017f98eb12538f
+[STORM_SMOKE][EVIDENCE] Script StormSmokeBootstrap SourceSHA256=7589b2b32be3f040dc10c6c27e4dba6de293f6f76b5dfa3bfc10cccf58aea072
+[STORM_SMOKE][EVIDENCE] ModuleScript StormWorld SourceSHA256=ca0e180df05c064e5d115c3a354d3452067ec21de65097267cbf77889f0e8479
+[STORM_SMOKE][EVIDENCE] LocalScript StormHUD SourceSHA256=0da3d3ea888f6170f5af9d375e2a4453687e7aa95f4e8834835c0cde36b47421
+[STORM_SMOKE][EVIDENCE] LocalScript StormSmokeBot SourceSHA256=b105ea286438f509f271045a733a39fb5f7800974051a718453e36f81d1886e1
+[STORM_SMOKE][EVIDENCE] ModuleScript StormSmokeConfig SourceSHA256=c158c5174a3baebfcf331882e8b2d982ee3c9a05bd891185f9c1611c187631da
+[STORM_SMOKE][LIMITS] Completed artifact predates the compact HUD/touch layout update. Its HUD source hash above is the sole tested HUD for this run.
+[STORM_SMOKE][LIMITS] Actual Game/World/HUD and public client movement/prompt APIs ran with sessionOnly=true. No live DataStore writes, gameplay bypasses, test remotes, timer acceleration, teleports, or character-health/inventory grants.
+[STORM_SMOKE][LIMITS] This run covers one client, natural progression, six species, three upgrades, pack capacity, shield, death/respawn, storm rewards and Victory. It does not establish live persistence, cross-server saves, multiplayer, touch/gamepad input, or complete visual layout/accessibility correctness.
+[STORM_SMOKE][LIMITS] PASS step markers apply only to their assertions. PASS SUITE COMPLETE is the final smoke result. Studio telemetry and user-identifying paths/names were excluded.
+[STORM_SMOKE][SERVER] START unpublished Studio verified; enabling the unchanged production Game script.
+[STORM_SMOKE][CLIENT PLAYER] DIAG Camera.ViewportSize=2092, 1113
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD AbsolutePosition=0, 0 AbsoluteSize=2092, 1055 ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets IgnoreGuiInset=false SafeAreaCompatibility=Enum.SafeAreaCompatibility.FullscreenExtension ClipToDeviceSafeArea=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG GuiService.GetGuiInset topLeft=0, 58 bottomRight=0, 0
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas AbsolutePosition=0, 0 AbsoluteSize=2092, 1055 Position={0, 0}, {0, 0} Size={1, 0}, {1, 0} AnchorPoint=0, 0 ClipsDescendants=false
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.TopPanel AbsolutePosition=726, 8 AbsoluteSize=640, 84 Visible=true AnchorPoint=0.5, 0
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.StatsPanel AbsolutePosition=12, 102 AbsoluteSize=192, 110 Visible=true AnchorPoint=0, 0
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.StatusLabel AbsolutePosition=104.600037, 218 AbsoluteSize=1882.79993, 28 Visible=true AnchorPoint=0.5, 0
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.MenuPanel AbsolutePosition=1946, 102 AbsoluteSize=134, 110 Visible=true AnchorPoint=0, 0
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.ShieldButton AbsolutePosition=974, 991 AbsoluteSize=144, 48 Visible=true AnchorPoint=0.5, 0
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.ToastPanel AbsolutePosition=736, 917 AbsoluteSize=620, 62 Visible=false AnchorPoint=0.5, 0
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.MenuPanel.CollectionButton AbsolutePosition=1954, 110 AbsoluteSize=118, 44 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.MenuPanel.ShopButton AbsolutePosition=1954, 160 AbsoluteSize=118, 44 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.HUDCanvas.ShieldButton AbsolutePosition=974, 991 AbsoluteSize=144, 48 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel AbsolutePosition=726, 247.5 AbsoluteSize=640, 560 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.CloseButton AbsolutePosition=1306, 255.5 AbsoluteSize=48, 48 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.PanelScroller AbsolutePosition=742, 357.5 AbsoluteSize=608, 382 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.PanelScroller.Frame.Frame.SpeedUpgrade AbsolutePosition=1170, 391.5 AbsoluteSize=156, 44 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.PanelScroller.Frame.Frame.PackUpgrade AbsolutePosition=1170, 513.5 AbsoluteSize=156, 44 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] DIAG Players.PLAYER.PlayerGui.StormHatchersHUD.ModalBlocker.ModalPanel.PanelScroller.Frame.Frame.ShieldUpgrade AbsolutePosition=1170, 635.5 AbsoluteSize=156, 44 Visible=true
+[STORM_SMOKE][CLIENT PLAYER] PASS actual Game, World, HUD, character and unsaved authoritative State initialized
+[STORM_SMOKE][CLIENT PLAYER] PASS egg rescue and carried model replicated
+[STORM_SMOKE][CLIENT PLAYER] PASS hatch event, permanent creature, coin reward and income replicated
+[STORM_SMOKE][CLIENT PLAYER] PASS passive income earned naturally
+[STORM_SMOKE][CLIENT PLAYER] PASS existing Shield remote activates and expires the real effect
+[STORM_SMOKE][SERVER] READY world and existing gameplay remote found. Await client PASS/FAIL; this is not a test pass.
+[STORM_SMOKE][CLIENT PLAYER] WAIT earning 90 coins for Speed from owned creatures
+[STORM_SMOKE][CLIENT PLAYER] PASS Speed upgrade purchased with earned coins
+[STORM_SMOKE][CLIENT PLAYER] WAIT earning 130 coins for Pack from owned creatures
+[STORM_SMOKE][CLIENT PLAYER] PASS Pack upgrade purchased with earned coins
+[STORM_SMOKE][CLIENT PLAYER] PASS two-egg rescue/hatch works at upgraded capacity
+[STORM_SMOKE][CLIENT PLAYER] WAIT earning 120 coins for Shield from owned creatures
+[STORM_SMOKE][CLIENT PLAYER] PASS Shield upgrade purchased with earned coins
+[STORM_SMOKE][CLIENT PLAYER] PASS real boundary death clears bag; respawn retains creatures, coins and upgrades
+[STORM_SMOKE][CLIENT PLAYER] PASS species 2 collected through walking, shield and real prompts
+[STORM_SMOKE][CLIENT PLAYER] PASS species 3 collected through walking, shield and real prompts
+[STORM_SMOKE][CLIENT PLAYER] PASS species 4 collected through walking, shield and real prompts
+[STORM_SMOKE][CLIENT PLAYER] PASS species 5 collected through walking, shield and real prompts
+[STORM_SMOKE][CLIENT PLAYER] PASS species 6 collected through walking, shield and real prompts
+[STORM_SMOKE][CLIENT PLAYER] WAIT waiting for the real 110-second calm period; no timer acceleration
+[STORM_SMOKE][CLIENT PLAYER] PASS CALM -> STORM replicated (cycle 3)
+[STORM_SMOKE][CLIENT PLAYER] PASS full 35-second storm survived; win and reward replicated
+[STORM_SMOKE][CLIENT PLAYER] PASS all six creatures, three storms and real Victory event completed
+[STORM_SMOKE][CLIENT PLAYER] PASS SUITE COMPLETE; State events=476, hatches=11, storms=3; elapsed=438s
