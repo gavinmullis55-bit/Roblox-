@@ -13,7 +13,8 @@ local sessions={}
 local phase="CALM"
 local phaseEnd=workspace:GetServerTimeNow()+Rules.CalmSeconds
 local cycle=0
-local profileStore=Profiles.new(DSS:GetDataStore("StormHatchers_v1"),Rules,game.JobId~="" and game.JobId or HttpService:GenerateGUID(false))
+local dataStore=DSS:GetDataStore("StormHatchers_v1")
+local serverToken=game.JobId~="" and game.JobId or HttpService:GenerateGUID(false)
 local function now() return workspace:GetServerTimeNow() end
 local function notify(p,text) remote:FireClient(p,"Toast",text) end
 local function living(p)
@@ -59,6 +60,19 @@ local function refreshCarry(p,s)
   local weld=Instance.new("WeldConstraint"); weld.Part0=root; weld.Part1=egg; weld.Parent=egg
  end
 end
+local function trustedMovement(p,s)
+ local root=living(p)
+ if not root or not s.movement or not s.trustedPosition then return false end
+ if Rules.validateMovement(s.movement,root.Position.X,root.Position.Z,now(),Rules.speed(s.data)) then
+  s.trustedPosition=root.Position
+  return true
+ end
+ -- Reject before rewards; put the character back at the last trusted sample.
+ root.CFrame=CFrame.new(s.trustedPosition)
+ root.AssemblyLinearVelocity=Vector3.new(0,0,0)
+ s.bag={}; refreshCarry(p,s); refreshSpeed(p,s)
+ return false
+end
 local function displayPets(p,s)
  if s.display then s.display:Destroy() end
  local folder=Instance.new("Folder"); folder.Name="Collection_"..p.UserId; folder.Parent=world.root; s.display=folder
@@ -84,7 +98,7 @@ local function save(p,s,release)
  s.saving=true
  local success=false
  for attempt=1,3 do
-  success=profileStore:save(p.UserId,s.data,release)
+  success=s.profile:save(p.UserId,s.data,release)
   if success then break end
   task.wait(attempt)
  end
@@ -97,7 +111,7 @@ end
 for id,nest in ipairs(world.nests) do
  nest.prompt.Triggered:Connect(function(p)
   local s=sessions[p]
-  if not s or s.closing or not near(p,nest.part.Position,12) or now()<s.actionReady then return end
+  if not s or s.closing or not trustedMovement(p,s) or not near(p,nest.part.Position,12) or now()<s.actionReady then return end
   s.actionReady=now()+0.4
   if now()<nest.ready then return end
   if #s.bag>=Rules.capacity(s.data) then notify(p,"Pack full! Return to the glowing camp beacon."); return end
@@ -109,7 +123,7 @@ for id,nest in ipairs(world.nests) do
 end
 world.bank.Triggered:Connect(function(p)
  local s=sessions[p]
- if not s or s.closing or not near(p,world.bank.Parent.Position,12) then return end
+ if not s or s.closing or not trustedMovement(p,s) or not near(p,world.bank.Parent.Position,12) then return end
  if #s.bag==0 then notify(p,"Follow a sandy trail to an egg, then bring it here."); return end
  local names={}
  for _,id in ipairs(s.bag) do table.insert(names,Rules.Species[id].name) end
@@ -128,7 +142,7 @@ remote.OnServerEvent:Connect(function(p,action,arg)
  elseif action=="Buy" then
   if type(arg)~="string" or not Rules.Upgrades[arg] then return end
   local root=living(p)
-  if not root or not safe(root) then notify(p,"Return to camp to buy upgrades."); return end
+  if not root or not trustedMovement(p,s) or not safe(root) then notify(p,"Return to camp to buy upgrades."); return end
   local bought,message=Rules.buy(s.data,arg)
   notify(p,message)
   if bought then refreshSpeed(p,s); state(p) end
@@ -145,9 +159,11 @@ local function onCharacter(p,c)
  local h=c:WaitForChild("Humanoid",15)
  local root=c:WaitForChild("HumanoidRootPart",15)
  if not h or not root or p.Character~=c then return end
- s.bag={}; s.previousPosition=nil; s.shieldEnd=now()+3
+ s.bag={}; s.shieldEnd=now()+3
  s.deaths=s.deaths+1; s.stormEligible=false
  root.CFrame=CFrame.new(0,6,-15)
+ s.trustedPosition=root.Position
+ s.movement=Rules.newMovement(root.Position.X,root.Position.Z,now())
  h.WalkSpeed=Rules.speed(s.data); h.UseJumpPower=true; h.JumpPower=50
  h.Died:Connect(function()
   if sessions[p]~=s then return end
@@ -157,20 +173,22 @@ local function onCharacter(p,c)
  state(p)
 end
 local function join(p)
+ -- A rejoin in this same server is a distinct lease owner.
+ local profile=Profiles.new(dataStore,Rules,serverToken..":"..HttpService:GenerateGUID(false))
  local data,message
  for attempt=1,3 do
-  data,message=profileStore:load(p.UserId)
+  data,message=profile:load(p.UserId)
   if data then break end
   task.wait(attempt)
  end
  local sessionOnly=false
  if not data and RunService:IsStudio() then data=Rules.fresh(); sessionOnly=true end
  if not data then p:Kick(message); return end
- if p.Parent~=Players then if not sessionOnly then profileStore:save(p.UserId,data,true) end; return end
+ if p.Parent~=Players then if not sessionOnly then profile:save(p.UserId,data,true) end; return end
  local occupied={}
  for _,s in pairs(sessions) do occupied[s.slot]=true end
  local slot=0; while occupied[slot] do slot=slot+1 end
- local s={data=data,bag={},slot=slot,actionReady=0,remoteReady=0,shieldReady=0,shieldEnd=0,
+ local s={profile=profile,data=data,bag={},slot=slot,actionReady=0,remoteReady=0,shieldReady=0,shieldEnd=0,
   deaths=0,stormEligible=false,lastSaveOk=not sessionOnly,lastSaveAt=now(),sessionOnly=sessionOnly}
  sessions[p]=s
  local stats=Instance.new("Folder"); stats.Name="leaderstats"; stats.Parent=p
@@ -210,6 +228,10 @@ local tickAccumulator=0
 local hitReady={}
 RunService.Heartbeat:Connect(function(dt)
  local t=now()
+ -- Sample every Heartbeat, not only once per income/weather tick.
+ for p,s in pairs(sessions) do
+  if not s.closing then trustedMovement(p,s) end
+ end
  for _,guard in ipairs(world.guards) do
   guard.angle=guard.angle+dt*guard.speed
   guard.part.Position=guard.center+Vector3.new(math.cos(guard.angle)*10,3,math.sin(guard.angle)*10)
@@ -248,13 +270,6 @@ RunService.Heartbeat:Connect(function(dt)
    s.data.coins=math.min(Rules.MaxCoins,s.data.coins+Rules.income(s.data)*math.min(2,math.floor(elapsed)))
    local root=living(p)
    if root then
-    if s.previousPosition then
-     local delta=(root.Position-s.previousPosition).Magnitude
-     if delta>Rules.speed(s.data)*elapsed+30 then
-      root.CFrame=CFrame.new(s.previousPosition); s.bag={}; refreshCarry(p,s); refreshSpeed(p,s)
-     end
-    end
-    s.previousPosition=root.Position
     if root.Position.Y< -3 or math.abs(root.Position.X)>188 or math.abs(root.Position.Z)>188 then damage(p,100) end
     if phase=="STORM" and not safe(root) then
      damage(p,2)

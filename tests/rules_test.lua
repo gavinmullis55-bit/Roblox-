@@ -21,4 +21,41 @@ eq(bad.coins,0); eq(bad.pets[1],0); eq(bad.pets[2],0); eq(bad.pets[3],0); eq(bad
 eq(bad.upgrades.Pack,2); eq(bad.upgrades.Speed,0); eq(bad.storms,0)
 local saved=Rules.sanitize(d); saved.pets[1]=9999; eq(d.pets[1],1,"sanitize must copy")
 eq(Rules.income(saved),45,"only five duplicates earn")
-print("PASS: rules, costs, progression, capacity, victory, malformed data, copy isolation")
+-- Normal sustained travel stays valid at every upgrade level.
+for _,speed in ipairs({18,28}) do
+ local move=Rules.newMovement(0,0,0)
+ for step=1,300 do
+  local t=step*0.2
+  eq(Rules.validateMovement(move,speed*t,0,t,speed),true,"sustained travel")
+ end
+end
+-- An action at a distant nest must be rejected before its reward is granted.
+local move=Rules.newMovement(0,0,0)
+local reward=Rules.fresh()
+local bag={}
+local pickup=Rules.validateMovement(move,154,0,0.01,18)
+if pickup then table.insert(bag,6) else bag={} end
+eq(pickup,false,"teleport pickup")
+local hatch=Rules.validateMovement(move,0,0,0.02,18)
+if hatch then Rules.reward(reward,bag) end
+eq(reward.rescues,0,"out-and-back must not hatch")
+eq(reward.coins,0); eq(reward.pets[6],0)
+-- A modest accepted latency burst is spent, not recreated for the next action.
+move=Rules.newMovement(0,0,0)
+eq(Rules.validateMovement(move,20,0,0.1,18),true)
+eq(Rules.validateMovement(move,0,0,0.2,18),false,"burst reused on return")
+eq(move.x,20,"rejection must retain trusted position")
+-- Waiting cannot bank enough travel credit for an island-spanning teleport.
+move=Rules.newMovement(0,0,0)
+eq(Rules.validateMovement(move,10000,0,100000,28),false,"idle credit is bounded")
+move=Rules.newMovement(0,0,0)
+eq(Rules.validateMovement(move,0,0,100000,28),true)
+eq(move.credit,Rules.MoveBurst)
+eq(Rules.validateMovement(move,100,0,100000.01,28),false)
+-- Malformed positions and backwards timestamps never corrupt the anchor.
+move=Rules.newMovement(2,3,10)
+eq(Rules.validateMovement(move,0/0,0,11,18),false)
+eq(Rules.validateMovement(move,2,math.huge,11,18),false)
+eq(Rules.validateMovement(move,2,3,9,18),false)
+eq(move.x,2); eq(move.z,3); eq(move.time,10)
+print("PASS: progression, malformed data, movement budget, teleport rewards, bounded idle, sustained travel")

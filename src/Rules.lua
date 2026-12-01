@@ -58,6 +58,31 @@ function Rules.income(d)
  end
  return income
 end
+-- Credit limits network jitter without allowing idle time to bank unlimited travel.
+Rules.MoveBurst = 30
+Rules.MoveMargin = 4
+Rules.MoveAccrualWindow = 1
+local function finite(v)
+ return type(v)=="number" and v==v and v~=math.huge and v~=-math.huge
+end
+function Rules.newMovement(x,z,t)
+ return {x=x,z=z,time=t,credit=Rules.MoveBurst}
+end
+function Rules.validateMovement(m,x,z,t,speed)
+ if not finite(x) or not finite(z) or not finite(t) or not finite(speed) or t<m.time then return false end
+ local elapsed=math.min(t-m.time,Rules.MoveAccrualWindow)
+ local available=m.credit+(math.max(0,speed)+Rules.MoveMargin)*elapsed
+ local dx,dz=x-m.x,z-m.z
+ local distance=math.sqrt(dx*dx+dz*dz)
+ m.time=t
+ if distance>available+0.001 then
+  m.credit=0
+  return false
+ end
+ m.credit=math.min(Rules.MoveBurst,math.max(0,available-distance))
+ m.x=x; m.z=z
+ return true
+end
 function Rules.capacity(d) return 1+d.upgrades.Pack end
 function Rules.speed(d) return 18+2*d.upgrades.Speed end
 function Rules.shieldCooldown(d) return 22-3*d.upgrades.Shield end

@@ -28,7 +28,7 @@ Follow the six sandy trails, rescue eggs while avoiding sentinels, and return to
 
 ## Cloud build
 
-The **Build and test** GitHub Action runs Lua syntax checks, behavioral tests, a pinned/checksummed Rojo build, and place-package checks. The run produces **StormHatchers.rbxlx** as a downloadable artifact. No local commands or PC control are needed for these checks.
+The **Build and test** GitHub Action compiles the game with Roblox Luau, runs behavioral tests in the Luau interpreter, performs a pinned/checksummed Rojo build, and place-package checks. The run produces **StormHatchers.rbxlx** as a downloadable artifact. No local commands or PC control are needed for these checks.
 
 See [publishing setup](docs/PUBLISH.md) for the remaining Roblox account connection and [playtest checklist](docs/PLAYTEST.md) for runtime acceptance.
 

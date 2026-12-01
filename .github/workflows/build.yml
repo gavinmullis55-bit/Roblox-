@@ -13,13 +13,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Install Lua for portable rule tests
-        run: sudo apt-get update -qq && sudo apt-get install -y lua5.4
-      - name: Parse all Lua source and run behavior tests
+      - name: Install pinned Luau
         run: |
-          find src tests -name '*.lua' -print0 | xargs -0 -n1 luac5.4 -p
-          lua5.4 tests/rules_test.lua
-          lua5.4 tests/profiles_test.lua
+          curl -fsSL https://github.com/luau-lang/luau/releases/download/0.748/luau-ubuntu.zip -o /tmp/luau.zip
+          echo 'e6905c04dbccaeff54ca4986b0017f125db5aa301bcb34d0446355cbfee5bc83  /tmp/luau.zip' | sha256sum --check
+          unzip -q /tmp/luau.zip -d /tmp/luau
+          chmod +x /tmp/luau/luau /tmp/luau/luau-compile
+      - name: Compile Roblox Luau and run behavior tests
+        run: |
+          python3 scripts/run_luau_tests.py --bin /tmp/luau
           python3 -m compileall -q scripts tests
           python3 tests/publish_test.py
       - name: Install pinned Rojo

@@ -14,7 +14,9 @@ GitHub Actions run [46694797339](https://github.com/gavinmullis55-bit/Roblox-/ac
 - XML package hierarchy and exact source equality for all five scripts/modules.
 - Upload of the generated `StormHatchers.rbxlx` build artifact.
 
-The next UI adjustment preserves menu buttons between status updates, so controller focus and held mouse/touch interactions do not reset once per second. Check the newest Actions run for the resulting commit.
+The current review adds regression cases for rapid rejoining and reward-time movement validation, switches compilation/behavior suites to Roblox Luau, and reworks narrow-screen and controller menus. Consult the newest **Build and test** run for the current commit; the linked historical run above covers the earlier commit only.
+
+Menu layout, touch interaction and controller focus changes are source-reviewed, not visually verified in a Roblox client. The Luau CLI executes the portable behavior suites; it does not run Roblox physics, service APIs or LocalScripts.
 
 ## Not yet verified
 
