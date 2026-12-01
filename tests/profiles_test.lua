@@ -1,10 +1,15 @@
 local Rules=dofile("src/Rules.lua")
 local Profiles=dofile("src/Profiles.lua")
 local stored={}
-local store={}
+local store={setCalls=0,setFail=false}
 function store:UpdateAsync(key,fn)
  local value=fn(stored[key]); if value~=nil then stored[key]=value end
  return value
+end
+function store:SetAsync(key,value)
+ self.setCalls=self.setCalls+1
+ if self.setFail then error("503 DataStore request failed") end
+ stored[key]=value
 end
 local time=1000
 local a=Profiles.new(store,Rules,"server-a",function() return time end)
@@ -35,4 +40,42 @@ rejoined.coins=1100
 assert(first:save(99,firstData,true)==false,"previous join cannot release the new lease")
 assert(rejoin:save(99,rejoined,false))
 assert(stored["player_99"].data.coins==1100,"new session progress stays saved")
-print("PASS: save/reload, session locks, same-server rejoin, stale writes, expiry, unavailable storage")
+-- Existing malformed records are never reset or backed up automatically.
+local reader=Profiles.new(store,Rules,"reader",function() return time end)
+local function untouched(id,raw,expected)
+ stored["player_"..id]=raw
+ local calls=store.setCalls
+ local value,message,reason=reader:load(id)
+ assert(value==nil and reason==expected,tostring(reason))
+ assert(stored["player_"..id]==raw,"stored record must remain byte-for-byte unmodified")
+ assert(store.setCalls==calls,"no backup/reset writes are allowed")
+ return message
+end
+assert(untouched(200,"corrupted-blob","corrupt"):find("left untouched"))
+untouched(201,{version=1,data="bad-payload"},"corrupt")
+untouched(202,{version=1},"corrupt")
+untouched(203,{version="invalid",data=Rules.fresh()},"corrupt")
+untouched(204,{version=2,data="future-blob"},"version")
+untouched(205,{version="2",data="future-blob"},"version")
+untouched(206,{version={},data=Rules.fresh()},"corrupt")
+untouched(207,{version=1,data=Rules.fresh(),lock="malformed"},"corrupt")
+untouched(208,{version=1,data=Rules.fresh(),lock={token="other",expires="9999"}},"corrupt")
+local malformed=Rules.fresh(); malformed.coins=-5
+untouched(209,{version=1,data=malformed},"corrupt")
+malformed=Rules.fresh(); malformed.pets[3]=nil
+untouched(210,{version=1,data=malformed},"corrupt")
+-- Numeric string versions are compared as numbers, not to the original string.
+stored.player_211={version="1",data=Rules.fresh()}
+assert(reader:load(211)); assert(stored.player_211.version==1)
+-- A corrupt payload under a live foreign lease must not be "recovered" by stealing it.
+local leased={version=1,data="broken",lock={token="other",expires=time+180}}
+untouched(212,leased,"corrupt")
+-- Even a matching owner must not overwrite an unexpected newer/malformed record.
+stored.player_213={version="2",data="future",lock={token="reader",expires=time+180}}
+assert(reader:save(213,Rules.fresh(),true)==false)
+assert(stored.player_213.version=="2" and stored.player_213.data=="future")
+stored.player_214={version=1,data="broken",lock={token="reader",expires=time+180}}
+assert(reader:save(214,Rules.fresh(),true)==false)
+assert(stored.player_214.data=="broken")
+assert(store.setCalls==0,"normal and refused operations never use SetAsync")
+print("PASS: profile leases, same-server rejoin, stale writes, fail-closed malformed/newer records")

@@ -1,4 +1,6 @@
 dist/
+.tools/
+__pycache__/
 *.rbxl.lock
 *.rbxlx.lock
 sourcemap.json

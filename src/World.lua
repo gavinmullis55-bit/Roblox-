@@ -78,7 +78,6 @@ function World.build(Rules)
  Lighting.ClockTime=14; Lighting.Brightness=2
  Lighting.Ambient=Color3.fromRGB(118,131,157); Lighting.OutdoorAmbient=Color3.fromRGB(140,155,176)
  Lighting.FogEnd=650; Lighting.FogColor=Color3.fromRGB(140,194,220)
- workspace.FallenPartsDestroyHeight=-65
  part(root,"Sea",Vector3.new(700,3,700),Vector3.new(0,-8,0),Color3.fromRGB(38,130,164))
  local floor=part(root,"Island",Vector3.new(370,10,370),Vector3.new(0,-4,0),Color3.fromRGB(86,158,103),Enum.Material.Grass)
  floor.Shape=Enum.PartType.Block

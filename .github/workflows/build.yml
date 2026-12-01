@@ -24,6 +24,7 @@ jobs:
           python3 scripts/run_luau_tests.py --bin /tmp/luau
           python3 -m compileall -q scripts tests
           python3 tests/publish_test.py
+          python3 tests/lifecycle_wiring_test.py
       - name: Install pinned Rojo
         run: |
           curl -fsSL https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip -o /tmp/rojo.zip

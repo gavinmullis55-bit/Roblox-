@@ -7,13 +7,15 @@ local Debris=game:GetService("Debris")
 local Rules=require(RS:WaitForChild("StormRules"))
 local World=require(script.Parent:WaitForChild("StormWorld"))
 local Profiles=require(script.Parent:WaitForChild("StormProfiles"))
+local Lifecycle=require(script.Parent:WaitForChild("StormLifecycle"))
 local remote=Instance.new("RemoteEvent"); remote.Name="StormRemote"; remote.Parent=RS
 local world=World.build(Rules)
 local sessions={}
 local phase="CALM"
 local phaseEnd=workspace:GetServerTimeNow()+Rules.CalmSeconds
 local cycle=0
-local dataStore=DSS:GetDataStore("StormHatchers_v1")
+-- Unpublished Studio places can throw before any profile request is made.
+local dataStore=Lifecycle.openStore(DSS,"StormHatchers_v1",warn)
 local serverToken=game.JobId~="" and game.JobId or HttpService:GenerateGUID(false)
 local function now() return workspace:GetServerTimeNow() end
 local function notify(p,text) remote:FireClient(p,"Toast",text) end
@@ -91,23 +93,6 @@ local function damage(p,amount)
  local s=sessions[p]; if not s or s.closing or now()<s.shieldEnd then return end
  local _,h=living(p); if h then h:TakeDamage(amount) end
 end
-local function save(p,s,release)
- if s.sessionOnly then return true end
- while s.saving do task.wait(0.1) end
- if s.closed then return true end
- s.saving=true
- local success=false
- for attempt=1,3 do
-  success=s.profile:save(p.UserId,s.data,release)
-  if success then break end
-  task.wait(attempt)
- end
- s.saving=false; s.lastSaveOk=success
- if success then s.lastSaveAt=now() end
- if release then s.closed=true end
- if not success then warn("StormHatchers save failed for user",p.UserId) end
- return success
-end
 for id,nest in ipairs(world.nests) do
  nest.prompt.Triggered:Connect(function(p)
   local s=sessions[p]
@@ -172,25 +157,13 @@ local function onCharacter(p,c)
  end)
  state(p)
 end
-local function join(p)
- -- A rejoin in this same server is a distinct lease owner.
- local profile=Profiles.new(dataStore,Rules,serverToken..":"..HttpService:GenerateGUID(false))
- local data,message
- for attempt=1,3 do
-  data,message=profile:load(p.UserId)
-  if data then break end
-  task.wait(attempt)
- end
- local sessionOnly=false
- if not data and RunService:IsStudio() then data=Rules.fresh(); sessionOnly=true end
- if not data then p:Kick(message); return end
- if p.Parent~=Players then if not sessionOnly then profile:save(p.UserId,data,true) end; return end
+local function setupSession(p,s)
+ -- Called by Lifecycle once the profile is loaded (or Studio unsaved mode was chosen).
  local occupied={}
- for _,s in pairs(sessions) do occupied[s.slot]=true end
+ for _,other in pairs(sessions) do if other.slot~=nil then occupied[other.slot]=true end end
  local slot=0; while occupied[slot] do slot=slot+1 end
- local s={profile=profile,data=data,bag={},slot=slot,actionReady=0,remoteReady=0,shieldReady=0,shieldEnd=0,
-  deaths=0,stormEligible=false,lastSaveOk=not sessionOnly,lastSaveAt=now(),sessionOnly=sessionOnly}
- sessions[p]=s
+ s.bag={}; s.slot=slot; s.actionReady=0; s.remoteReady=0; s.shieldReady=0; s.shieldEnd=0
+ s.deaths=0; s.stormEligible=false
  local stats=Instance.new("Folder"); stats.Name="leaderstats"; stats.Parent=p
  for _,name in ipairs({"Rescues","Storms"}) do local v=Instance.new("IntValue"); v.Name=name; v.Parent=stats end
  p.CharacterAdded:Connect(function(c) onCharacter(p,c) end)
@@ -200,14 +173,28 @@ local function join(p)
   if sessions[p]==s then notify(p,"Rescue a green Mossbun egg, hatch it at camp, then earn coins every second!"); state(p) end
  end)
 end
-Players.PlayerAdded:Connect(join)
-for _,p in ipairs(Players:GetPlayers()) do task.spawn(join,p) end
-Players.PlayerRemoving:Connect(function(p)
- local s=sessions[p]; if not s then return end
- s.closing=true
- if s.display then s.display:Destroy() end
- save(p,s,true); sessions[p]=nil
-end)
+local lifecycle=Lifecycle.new({
+ Profiles=Profiles,Rules=Rules,dataStore=dataStore,serverToken=serverToken,
+ isStudio=RunService:IsStudio(),sessions=sessions,
+ guid=function() return HttpService:GenerateGUID(false) end,
+ now=now,clock=os.clock,wait=task.wait,spawn=task.spawn,warn=warn,
+ kick=function(p,message) p:Kick(message) end,
+ isPresent=function(p) return p.Parent==Players end,
+ onSession=setupSession,
+ onLeaving=function(_,s) if s.display then s.display:Destroy() end end,
+ requestBudget=function()
+  -- UpdateAsync spends both modern standard read and write budgets.
+  local ok,budget=pcall(function()
+   return math.min(DSS:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardRead),
+    DSS:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardWrite))
+  end)
+  return ok and budget or math.huge
+ end,
+})
+-- Connect PlayerRemoving first so no leave can be missed while joins are still loading.
+Players.PlayerRemoving:Connect(function(p) lifecycle:leave(p) end)
+Players.PlayerAdded:Connect(function(p) lifecycle:join(p) end)
+for _,p in ipairs(Players:GetPlayers()) do task.spawn(lifecycle.join,lifecycle,p) end
 local function lightning(position)
  local marker=World.part(world.root,"LightningWarning",Vector3.new(12,0.18,12),Vector3.new(position.X,1.3,position.Z),Color3.fromRGB(255,100,99),Enum.Material.Neon)
  marker.CanCollide=false; marker.Transparency=0.35
@@ -247,15 +234,22 @@ RunService.Heartbeat:Connect(function(dt)
  if t>=phaseEnd then
   if phase=="CALM" then
    phase="STORM"; cycle=cycle+1; phaseEnd=t+Rules.StormSeconds
-   for p,s in pairs(sessions) do s.stormEligible=living(p)~=nil; notify(p,"STORM INCOMING! Shelter at camp or dodge the red lightning marks.") end
+   for p,s in pairs(sessions) do
+    if not s.closing then
+     s.stormEligible=living(p)~=nil
+     notify(p,"STORM INCOMING! Shelter at camp or dodge the red lightning marks.")
+    end
+   end
   else
    phase="CALM"; phaseEnd=t+Rules.CalmSeconds
    for p,s in pairs(sessions) do
-    if s.stormEligible and living(p) then
-     s.data.storms=s.data.storms+1; s.data.coins=math.min(Rules.MaxCoins,s.data.coins+75)
-     notify(p,"Storm survived! +75 coins")
+    if not s.closing then
+     if s.stormEligible and living(p) then
+      s.data.storms=s.data.storms+1; s.data.coins=math.min(Rules.MaxCoins,s.data.coins+75)
+      notify(p,"Storm survived! +75 coins")
+     end
+     s.stormEligible=false
     end
-    s.stormEligible=false
    end
   end
   World.setStorm(phase=="STORM")
@@ -290,18 +284,8 @@ end)
 task.spawn(function()
  while true do
   task.wait(45)
-  for p,s in pairs(sessions) do
-   if not s.closing then task.spawn(save,p,s,false) end
-  end
+  lifecycle:autosave()
  end
 end)
-game:BindToClose(function()
- local remaining=0
- for p,s in pairs(sessions) do
-  s.closing=true; remaining=remaining+1
-  task.spawn(function() save(p,s,true); remaining=remaining-1 end)
- end
- local deadline=os.clock()+25
- while remaining>0 and os.clock()<deadline do task.wait(0.1) end
-end)
+game:BindToClose(function() lifecycle:shutdown(25) end)
 Players.PlayerRemoving:Connect(function(p) hitReady[p]=nil end)

@@ -7,6 +7,7 @@ root = ET.parse("dist/StormHatchers.rbxlx").getroot()
 expected = {
     "StormRules": ("ModuleScript", "src/Rules.lua", "ReplicatedStorage"),
     "StormProfiles": ("ModuleScript", "src/Profiles.lua", "ServerScriptService"),
+    "StormLifecycle": ("ModuleScript", "src/Lifecycle.lua", "ServerScriptService"),
     "StormWorld": ("ModuleScript", "src/World.lua", "ServerScriptService"),
     "StormGame": ("Script", "src/Game.server.lua", "ServerScriptService"),
     "StormHUD": ("LocalScript", "src/HUD.client.lua", "StarterPlayerScripts"),
@@ -31,4 +32,7 @@ for item in root.iter("Item"):
     assert content.replace("\r\n", "\n") == Path(path).read_text().replace("\r\n", "\n"), f"Source mismatch: {name.text}"
     found.add(name.text)
 assert found == set(expected), f"Missing scripts: {set(expected) - found}"
-print("PASS: Roblox XML hierarchy and all five script sources match the repository exactly")
+workspace = next(item for item in root.iter("Item") if item.get("class") == "Workspace")
+destroy_height = workspace.find("Properties/*[@name='FallenPartsDestroyHeight']")
+assert destroy_height is not None and float(destroy_height.text) == -65, "Place must set the restricted destroy-height property at build time"
+print("PASS: Roblox XML hierarchy and all six script sources match the repository exactly")

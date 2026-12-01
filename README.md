@@ -1,8 +1,8 @@
 # Storm Hatchers
 
-An original Roblox creature-rescue and storm-survival game, built entirely through cloud tools.
+An original Roblox creature-rescue and storm-survival game.
 
-**Status:** implementation and automated cloud checks; Roblox engine playtesting and publication are still pending account/experience setup. Do not interpret a passing build as a completed Roblox playtest.
+**Status:** automated checks and startup/save fixes are in progress. The first Studio playtest exposed a restricted-property startup error; a complete engine playtest and publication are still pending. See [verification status](docs/VALIDATION.md). Do not interpret a passing build as a completed Roblox playtest.
 
 ## Play loop
 
@@ -40,6 +40,7 @@ The December 1, 2026 [Top Playing Now snapshot](https://stats.hextic.co.uk/chart
 
 - `src/Rules.lua`: pure progression rules.
 - `src/Profiles.lua`: leased persistence.
+- `src/Lifecycle.lua`: join, save, leave and shutdown handling with injectable services for regression tests.
 - `src/World.lua`: generated scenery and creatures.
 - `src/Game.server.lua`: server-owned gameplay, rewards, hazards and validations.
 - `src/HUD.client.lua`: responsive HUD, collection and shop.
