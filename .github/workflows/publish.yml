@@ -1,0 +1,31 @@
+name: Publish to Roblox
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: roblox-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: StormHatchers
+          path: dist
+      - name: Publish and verify operation
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+        run: python3 scripts/publish.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publish-receipt
+          path: dist/publish-receipt.json
+          if-no-files-found: error

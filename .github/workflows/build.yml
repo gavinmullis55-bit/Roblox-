@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -19,6 +20,8 @@ jobs:
           find src tests -name '*.lua' -print0 | xargs -0 -n1 luac5.4 -p
           lua5.4 tests/rules_test.lua
           lua5.4 tests/profiles_test.lua
+          python3 -m compileall -q scripts tests
+          python3 tests/publish_test.py
       - name: Install pinned Rojo
         run: |
           curl -fsSL https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip -o /tmp/rojo.zip

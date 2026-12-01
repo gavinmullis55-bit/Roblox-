@@ -36,7 +36,38 @@ function World.pet(parent,species,position,scale)
   eye.Shape=Enum.PartType.Ball; eye.CanCollide=false
  end
  local nose=part(model,"Nose",Vector3.new(0.35,0.28,0.22)*scale,position+Vector3.new(0,-0.25,-1.1)*scale,Color3.fromRGB(255,245,235))
- nose.CanCollide=false; model.PrimaryPart=body
+ nose.CanCollide=false
+ local function detail(name,size,offset,color)
+  local p=part(model,name,size*scale,position+offset*scale,color or c)
+  p.CanCollide=false; return p
+ end
+ if species.name=="Emberfox" then
+  local tail=detail("FlameTail",Vector3.new(1.1,1.1,2.5),Vector3.new(0,0,2),Color3.fromRGB(255,224,170))
+  tail.Shape=Enum.PartType.Ball
+ elseif species.name=="Tidefin" then
+  for _,side in ipairs({-1,1}) do
+   local fin=detail("Fin",Vector3.new(1.5,0.3,1.7),Vector3.new(side*1.7,0,0),Color3.fromRGB(160,238,255))
+   fin.CFrame=fin.CFrame*CFrame.Angles(0,0,side*0.3)
+  end
+ elseif species.name=="Voltowl" then
+  for _,side in ipairs({-1,1}) do
+   detail("Wing",Vector3.new(1.2,1.6,0.6),Vector3.new(side*1.5,0,0),Color3.fromRGB(134,96,211))
+   local rim=detail("EyeRim",Vector3.new(0.9,0.95,0.15),Vector3.new(side*0.58,0.25,-0.98),Color3.fromRGB(247,239,182))
+   rim.Shape=Enum.PartType.Ball
+  end
+ elseif species.name=="Sunstag" then
+  for _,side in ipairs({-1,1}) do
+   detail("Antler",Vector3.new(0.25,2.4,0.25),Vector3.new(side,2,0),Color3.fromRGB(255,244,197))
+   detail("AntlerBranch",Vector3.new(1.1,0.25,0.25),Vector3.new(side*1.3,2.7,0),Color3.fromRGB(255,244,197))
+  end
+ elseif species.name=="Stormwyrm" then
+  for _,side in ipairs({-1,1}) do
+   local wing=detail("DragonWing",Vector3.new(3,0.4,2.1),Vector3.new(side*2.2,0.5,0.3),Color3.fromRGB(173,95,206))
+   wing.CFrame=wing.CFrame*CFrame.Angles(0,side*0.3,side*0.35)
+  end
+  detail("DragonTail",Vector3.new(0.6,0.6,3),Vector3.new(0,-0.4,2.2),Color3.fromRGB(173,95,206))
+ end
+ model.PrimaryPart=body
  return model
 end
 function World.build(Rules)
