@@ -23,7 +23,7 @@ Follow the six sandy trails, rescue eggs while avoiding sentinels, and return to
 | Move / jump | Roblox default WASD / Space | Roblox movement controls | Left stick / A |
 | Rescue / hatch | Hold E near egg or beacon | Tap prompt | X |
 | Shield (4 sec) | Q | Shield button | Y |
-| Shop / collection | HUD buttons | HUD buttons | Select UI |
+| Shop / collection | HUD buttons | HUD buttons | RB / LB |
 | Close panel | X button | X button | B |
 
 ## Cloud build
