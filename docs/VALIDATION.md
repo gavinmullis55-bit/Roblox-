@@ -8,8 +8,12 @@ the production artifact `dist/StormHatchers.rbxlx`, SHA256
 `4b1140ee2a1bfe8ca527fd4a6b5063282186d127d58eb05a723d14855283ba81`,
 with exactly six production scripts and no test harness. Computer, Phone and
 Tablet were selected; VR and Console were off. Access remains limited to the
-creator/collaborators; live saving/rejoining, public access and a verified play
-link are still pending. This upload does not extend the engine test coverage below.
+creator/collaborators. Studio's publish log confirms starting Place ID
+`119210337968856` and `PublishSuccessful` at 19:28:20 UTC;
+[sanitized upload metadata](../reports/engine-2026-12-01/cloud-upload.txt) records
+the IDs and production source hashes. The [game page](https://www.roblox.com/games/119210337968856)
+is known, but live joining, saving/rejoining and public access remain unverified.
+This upload does not extend the engine test coverage below.
 The current browser Creator Hub session requires Roblox sign-in before its
 release-verification workflow can continue.
 
@@ -76,6 +80,10 @@ executes the actual game script with injected engine-service fixtures.
 
 ## Automated coverage
 
+The code/evidence commit `5988a20dc66225194e7b1c98557fef76f5be97ee` passed
+[GitHub Actions run 46727913498](https://github.com/gavinmullis55-bit/Roblox-/actions/runs/46727913498).
+This CI result is separate from the actual Studio observations recorded above.
+
 Local checks on December 1 passed all four Luau suites, including 31 lifecycle
 scenarios. Six production sources compiled; the Studio harness scripts also
 compiled. The checks additionally cover display-pad clearance and the distinction
@@ -134,8 +142,8 @@ running Roblox DataStore request.
   checks. The exact 75-coin bonus is now isolated by the zero-income storm test
   recorded above.
 - Live Roblox DataStore semantics and persistence across rejoining.
-- Public release/access, required audience/content settings, the starting Place
-  ID and a verified playable link for the newly created private experience.
+- Public release/access, required audience/content settings, and successful live
+  joining through the known game page for the newly created private experience.
 
 See [PLAYTEST.md](PLAYTEST.md) for the full checklist and [PUBLISH.md](PUBLISH.md)
 for the scoped publishing setup. No credentials belong in this public repository.

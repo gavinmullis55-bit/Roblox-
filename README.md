@@ -4,6 +4,8 @@ An original Roblox creature-rescue and storm-survival game.
 
 **Status:** Storm Hatchers has been created and uploaded in Roblox as a private creator/collaborator experience (Universe ID `10780252905`). The complete solo gameplay sequence, two-client contention, and targeted final HUD simulator checks passed in Studio. Live saving/rejoining, public access, and physical-device/gamepad checks remain pending. See [verification status](docs/VALIDATION.md) for the evidence and limits.
 
+[Storm Hatchers game page](https://www.roblox.com/games/119210337968856) — starting Place ID `119210337968856`; currently private, with live joining still unverified.
+
 ## Play loop
 
 Follow the six sandy trails, rescue eggs while avoiding sentinels, and return to the glowing sanctuary beacon to hatch them. Creatures earn coins every second. Buy speed, pack, and shield upgrades using earned coins. Storms arrive every 110 seconds and last 35 seconds: stay at camp or dodge the marked lightning strikes. Collect all six species and survive three complete storms to earn Storm Keeper, then keep rescuing and upgrading.

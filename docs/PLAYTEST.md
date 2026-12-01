@@ -1,7 +1,9 @@
 # Roblox runtime acceptance checklist
 
 Storm Hatchers now exists as a private creator/collaborator cloud experience,
-Universe ID `10780252905`, created under `YTBanapple` on December 1, 2026.
+Universe ID `10780252905`, starting Place ID `119210337968856`, created under
+`YTBanapple` on December 1, 2026. Its [game page](https://www.roblox.com/games/119210337968856)
+is linked, but successful live joining is not yet verified.
 The six-script production artifact was uploaded; Computer, Phone and Tablet
 were selected, with VR and Console off. Live saving/rejoining and public access
 remain pending. See [publication record](PUBLISH.md) for the artifact hash.
@@ -49,7 +51,7 @@ establish rendering, input, or live DataStore behavior.
 | Phone/tablet UI | **PARTIAL**: final HUD passed Studio iPhone 17 Pro and iPhone 7 landscape layout checks. Actual simulated Touch taps on UP/DOWN reached all three upgrades and all six creatures, clamped at list ends, and Close worked. Unaffordable purchase feedback was readable; modal controls appeared above TouchGui; compact PlayerList stayed hidden and restored on desktop. Native continuous swipe, physical devices, broader tablet sizes and touch movement/jump/shield gameplay remain unverified. The automation's instantaneous drag does not establish a swipe failure. [UI evidence](../reports/engine-2026-12-01/ui.txt). |
 | Gamepad | **PENDING**: prompts, shield, selection navigation, scrolling to focused controls, and B to close. |
 | Experience capacity | **PENDING**: verify the owned experience configuration limits the server to 12 players. |
-| Release settings | **PARTIAL**: new private creator/collaborator experience created, Universe ID `10780252905`; production place uploaded; Computer/Phone/Tablet selected, VR/Console off. Public audience/access, content ratings, icon/thumbnail, starting Place ID and a verified play link remain pending. |
+| Release settings | **PARTIAL**: new private creator/collaborator experience created, Universe ID `10780252905`, starting Place ID `119210337968856`; Studio logged `PublishSuccessful`. Production place uploaded; Computer/Phone/Tablet selected, VR/Console off. Public audience/access, content ratings, icon/thumbnail and successful live joining through the known game page remain pending. |
 
 To reproduce the solo test, follow the
 [isolated harness instructions](../tests/studio/README.md). Only
